@@ -19,6 +19,6 @@ pnpm build     # type check and production build
 pnpm test
 ```
 
-Pushes to `main` build and push `ghcr.io/zetatwo/aoe2stats-frontend`; a `vX.Y.Z` tag promotes that
-image and deploys it (`.github/workflows/`), like the other apps in
-[ZetaTwo/infrastructure](https://github.com/ZetaTwo/infrastructure).
+Every push to `main` builds `ghcr.io/zetatwo/aoe2stats-frontend` and deploys it
+(`.github/workflows/deploy.yml`, [ZetaTwo/infrastructure](https://github.com/ZetaTwo/infrastructure)
+tracks the newest `main-<epoch>-<sha>` tag): a dev site, with no release tags.

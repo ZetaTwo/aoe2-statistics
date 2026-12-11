@@ -1,6 +1,6 @@
 # Checks and tests every push and pull request. On main, then builds and pushes the image as
-# :<sha> (for release.yml to promote) and :main-<epoch>-<sha>. Production deploys only from
-# release tags (release.yml), so this workflow does not trigger a deploy.
+# :<sha> and :main-<epoch>-<sha>, and triggers ZetaTwo/infrastructure's deploy, which tracks the
+# newest main-<epoch>-<sha> tag: a dev site, so every push to main deploys, with no release tags.
 name: deploy
 
 on:
@@ -66,3 +66,12 @@ jobs:
           tags: ${{ steps.tags.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  trigger-deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ZetaTwo/infrastructure/.github/actions/trigger-deploy@main
+        with:
+          client-id: ${{ secrets.DEPLOY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
