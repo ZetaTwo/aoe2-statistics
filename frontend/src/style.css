@@ -1,0 +1,35 @@
+/* Text inks, surfaces and the diverging pair (blue above 50%, red below), light and dark, from the
+   dataviz reference palette; the pair validated against both surfaces. */
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e4e4e4;
+  --hover: rgba(0, 0, 0, 0.05);
+  --above: #257de0;
+  --below: #ec4647;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #333333;
+    --hover: rgba(255, 255, 255, 0.06);
+    --above: #338ced;
+    --below: #eb6263;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+}
+a {
+  color: var(--above);
+}

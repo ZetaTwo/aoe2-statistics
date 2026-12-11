@@ -1,0 +1,24 @@
+# aoe2-statistics
+
+Statistics pages built on the Age of Empires II matches that
+[aoe2-api](https://github.com/ZetaTwo/aoe2-games-api) collects, served at
+<https://aoe2stats.zetatwo.dev>.
+
+For now a proof of concept with no backend: one chart, civ win rates on ranked 1v1 Arabia by
+month, drawn from a one-off export bundled into the site.
+
+- `frontend/`: the site (Vue 3, TypeScript, Vite, pnpm), served by Caddy in production.
+- `export/`: the export's SQL and the script that turns its output into the bundled
+  `frontend/src/data/arabia-1v1.json`, and how to rerun it (`export/README.md`).
+
+```sh
+cd frontend
+pnpm install
+pnpm dev       # http://localhost:5173
+pnpm build     # type check and production build
+pnpm test
+```
+
+Pushes to `main` build and push `ghcr.io/zetatwo/aoe2stats-frontend`; a `vX.Y.Z` tag promotes that
+image and deploys it (`.github/workflows/`), like the other apps in
+[ZetaTwo/infrastructure](https://github.com/ZetaTwo/infrastructure).
