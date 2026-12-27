@@ -1,9 +1,7 @@
-// Turns the CSV rows of arabia-1v1.sql (month, era, API civ id, games, wins) on stdin into the
+// Turns the CSV rows of arabia-1v1.sql (month, civ, games, wins) on stdin into the
 // columnar JSON the site bundles (frontend/src/data/arabia-1v1.json) on stdout, with civs by name.
 // Leading months with fewer than MIN_MATCHES matches are dropped: the first one holds a single match.
 import { readFileSync } from 'node:fs'
-
-import { civName } from './civ-eras.mjs'
 
 const MIN_MATCHES = 100
 
@@ -11,8 +9,9 @@ const rows = readFileSync(0, 'utf8')
   .trim()
   .split('\n')
   .map((line) => {
-    const [month, era, id, games, wins] = line.split(',')
-    return { month, civ: civName(Number(era), Number(id)), games: Number(games), wins: Number(wins) }
+    const [month, slug, games, wins] = line.split(',')
+    const civ = slug[0].toUpperCase() + slug.slice(1)
+    return { month, civ, games: Number(games), wins: Number(wins) }
   })
 
 const matchesPerMonth = new Map()
@@ -28,9 +27,8 @@ const wins = months.map(() => civs.map(() => 0))
 for (const r of rows) {
   const m = monthIndex.get(r.month)
   if (m === undefined) continue
-  // A month that spans an era boundary has rows for the same civ under two ids.
-  games[m][civIndex.get(r.civ)] += r.games
-  wins[m][civIndex.get(r.civ)] += r.wins
+  games[m][civIndex.get(r.civ)] = r.games
+  wins[m][civIndex.get(r.civ)] = r.wins
 }
 
 const exportedAt = process.argv[2] ?? new Date().toISOString().slice(0, 10)

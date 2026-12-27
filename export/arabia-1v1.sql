@@ -1,12 +1,8 @@
 -- Civ win rates on ranked 1v1 Random Map, Arabia, per calendar month (UTC), for every whole month
--- in aoe2-api's dataset (Parquet; DuckDB runs this, see README.md). One row per month, civ-id era
--- and civ: month, era, API civ id, games, wins.
+-- in aoe2-api's dataset (Parquet; DuckDB runs this, see README.md). One row per month and civ:
+-- month, civ, games, wins.
 -- Kept: two players, exactly one winner, different civs (a mirror is always one win and one loss).
--- Dropped too: the few matches with civ ids that a later release introduced (e.g. three in the week
--- before 2023-10-31, and Muisca two months early): presumably pre-release builds. Each new release
--- with civs needs its first match's time and the highest id before it added below.
--- The API's civ ids changed meaning at four releases; `era` says which numbering a match used, and
--- to-json.mjs (civ-eras.mjs) turns era and id into the civ's name. Boundaries as in civ-eras.mjs.
+-- Dropped too: the few matches with a civ the dataset leaves empty, mostly one not released yet.
 .output /dev/null
 SET TimeZone = 'UTC';
 CREATE SECRET (
@@ -31,16 +27,8 @@ SET VARIABLE files = (
 .output
 
 WITH kept AS (
-    SELECT match_id,
-           date_trunc('month', any_value(started_at)) AS month,
-           CASE
-               WHEN any_value(started_at) < '2021-01-25 23:58:12Z' THEN 0
-               WHEN any_value(started_at) < '2021-08-10 16:05:11Z' THEN 1
-               WHEN any_value(started_at) < '2022-04-27 23:39:16Z' THEN 2
-               WHEN any_value(started_at) < '2023-10-31 17:17:54Z' THEN 3
-               ELSE 4
-           END AS era,
-           list({civ_id: civ_id, won: won}) AS players
+    SELECT date_trunc('month', any_value(started_at)) AS month,
+           list({civ: civ, won: won}) AS players
     FROM read_parquet(getvariable('files'))
     WHERE map_name = 'Arabia.rms'
       AND started_at < date_trunc('month', getvariable('complete_until'))
@@ -48,23 +36,10 @@ WITH kept AS (
     HAVING count(*) = 2
        AND count(*) FILTER (WHERE won) = 1
        AND count(*) FILTER (WHERE won IS NULL) = 0
-       AND min(civ_id) <> max(civ_id)
-       AND max(civ_id) <= CASE
-               WHEN any_value(started_at) < '2021-01-25 23:58:12Z' THEN 34
-               WHEN any_value(started_at) < '2021-08-10 16:05:11Z' THEN 36
-               WHEN any_value(started_at) < '2022-04-27 23:39:16Z' THEN 38
-               WHEN any_value(started_at) < '2023-05-16 17:17:35Z' THEN 41
-               WHEN any_value(started_at) < '2023-10-31 17:17:54Z' THEN 42
-               WHEN any_value(started_at) < '2025-05-06 17:07:51Z' THEN 47
-               WHEN any_value(started_at) < '2026-02-17 17:08:01Z' THEN 54
-               WHEN any_value(started_at) < '2026-09-22 17:09:11Z' THEN 60
-               ELSE 1000
-           END
-       -- Jurchens and Khitans moved down to 51 and 52, which the highest id can't tell.
-       AND (any_value(started_at) >= '2025-08-12 17:43:30Z'
-            OR count(*) FILTER (WHERE civ_id IN (51, 52)) = 0)
+       AND count(civ) = 2
+       AND min(civ) <> max(civ)
 )
-SELECT strftime(month, '%Y-%m'), era, p.civ_id, count(*), count(*) FILTER (WHERE p.won)
-FROM (SELECT month, era, unnest(players) AS p FROM kept)
+SELECT strftime(month, '%Y-%m'), p.civ, count(*), count(*) FILTER (WHERE p.won)
+FROM (SELECT month, unnest(players) AS p FROM kept)
 GROUP BY ALL
 ORDER BY ALL;

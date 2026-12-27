@@ -13,6 +13,5 @@ node export/to-json.mjs "$(date -u +%F)" < arabia.csv > frontend/src/data/arabia
 
 `DATASET=<directory>` reads a local copy of the bucket's `dataset/` instead, without a key.
 
-The API's civ ids (`match_players.civ_id`) are not the game's own, and changed meaning at four
-releases: `civ-eras.mjs` maps them to names, and explains how the mapping was derived. A new civ
-or a new renumbering makes `to-json.mjs` fail on the unknown id rather than guess.
+The dataset has each civ's name in lowercase, worked out from the API's civ ids, whose meaning changed
+over time (`CIVS.md` in the aoe2-api repo). A new civ is missing here until it has a name there.
