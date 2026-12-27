@@ -57,30 +57,22 @@ export interface Summary {
   matches: number
   firstMonth: string
   lastMonth: string
-  /** Matches per month on average in the first and last full years (any years, if none is full). */
-  early: { year: string; perMonth: number }
-  late: { year: string; perMonth: number }
+  /** The months with the fewest and the most matches. */
+  fewest: { month: string; matches: number }
+  most: { month: string; matches: number }
 }
 
 export function summary(data: Dataset): Summary {
   const perMonth = data.games.map((row) => row.reduce((a, b) => a + b, 0) / 2)
-  const byYear = new Map<string, number[]>()
-  data.months.forEach((m, i) => {
-    const year = m.slice(0, 4)
-    byYear.set(year, [...(byYear.get(year) ?? []), perMonth[i]])
-  })
-  const full = [...byYear].filter(([, months]) => months.length === 12)
-  const years = full.length ? full : [...byYear]
-  const average = ([year, months]: [string, number[]]) => ({
-    year,
-    perMonth: Math.round(months.reduce((a, b) => a + b, 0) / months.length)
-  })
+  const byMatches = data.months
+    .map((month, i) => ({ month, matches: perMonth[i] }))
+    .sort((a, b) => a.matches - b.matches)
   return {
     matches: Math.round(perMonth.reduce((a, b) => a + b, 0)),
     firstMonth: data.months[0],
     lastMonth: data.months[data.months.length - 1],
-    early: average(years[0]),
-    late: average(years[years.length - 1])
+    fewest: byMatches[0],
+    most: byMatches[byMatches.length - 1]
   }
 }
 

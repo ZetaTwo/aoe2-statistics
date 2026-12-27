@@ -46,9 +46,8 @@ describe('summary', () => {
     expect(s.matches).toBe((350 + 1000) / 2)
     expect(s.firstMonth).toBe('2024-12')
     expect(s.lastMonth).toBe('2025-01')
-    // No full year: the first and last years present.
-    expect(s.early).toEqual({ year: '2024', perMonth: 175 })
-    expect(s.late).toEqual({ year: '2025', perMonth: 500 })
+    expect(s.fewest).toEqual({ month: '2024-12', matches: 175 })
+    expect(s.most).toEqual({ month: '2025-01', matches: 500 })
   })
 })
 

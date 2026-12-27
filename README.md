@@ -5,10 +5,10 @@ Statistics pages built on the Age of Empires II matches that
 <https://aoe2stats.zetatwo.dev>.
 
 For now a proof of concept with no backend: one chart, civ win rates on ranked 1v1 Arabia by
-month, drawn from a one-off export bundled into the site.
+month, drawn from an export of aoe2-api's Parquet dataset bundled into the site.
 
 - `frontend/`: the site (Vue 3, TypeScript, Vite, pnpm), served by Caddy in production.
-- `export/`: the export's SQL and the script that turns its output into the bundled
+- `export/`: the export's SQL (run by DuckDB) and the script that turns its output into the bundled
   `frontend/src/data/arabia-1v1.json`, and how to rerun it (`export/README.md`).
 
 ```sh

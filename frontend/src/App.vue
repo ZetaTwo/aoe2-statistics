@@ -50,13 +50,12 @@ const count = (n: number) => n.toLocaleString('en-GB')
     </p>
     <p>
       The data is {{ count(facts.matches) }} matches, exported on {{ data.exportedAt }}. Mirror matches
-      (both players on the same civ) are left out, since they are always one win and one loss. The matches
-      come from players' recent match histories as the game's API serves them, so they are a sample of
-      the games played, not all of them, and the sample is much thinner in older months: about
-      {{ count(facts.early.perMonth) }} matches a month in {{ facts.early.year }}, against
-      {{ count(facts.late.perMonth) }} in {{ facts.late.year }}. With few games a win rate is mostly
-      noise, so civs with fewer than {{ MIN_GAMES }} games in a month are faded. The axis covers every
-      month at once, so it stays put while the bars move.
+      (both players on the same civ) are left out, since they are always one win and one loss. We
+      have nearly every match since late October 2026, but only a sample of the older ones, still being
+      filled in: from {{ count(facts.fewest.matches) }} matches in {{ monthLabel(facts.fewest.month) }}
+      to {{ count(facts.most.matches) }} in {{ monthLabel(facts.most.month) }}. With few
+      games a win rate is mostly noise, so civs with fewer than {{ MIN_GAMES }} games in a month are
+      faded. The axis covers every month at once, so it stays put while the bars move.
     </p>
 
     <div class="controls">
