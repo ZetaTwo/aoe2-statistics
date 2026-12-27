@@ -14,8 +14,8 @@ const speed = ref(1)
 const playing = ref(false)
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-/** One month per second at 1×; the move takes most of it, then the month holds briefly. */
-const stepMs = computed(() => 1000 / speed.value)
+/** Two seconds a month at 1×; the move takes most of it, then the month holds briefly. */
+const stepMs = computed(() => 2000 / speed.value)
 const duration = computed(() => (reducedMotion ? 0 : stepMs.value * 0.8))
 
 let timer = 0
