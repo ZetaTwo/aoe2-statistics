@@ -10,6 +10,8 @@ month, drawn from an export of aoe2-api's Parquet dataset bundled into the site.
 - `frontend/`: the site (Vue 3, TypeScript, Vite, pnpm), served by Caddy in production.
 - `export/`: the export's SQL (run by DuckDB) and the script that turns its output into the bundled
   `frontend/src/data/arabia-1v1.json`, and how to rerun it (`export/README.md`).
+- `research/`: experiments on the same data: how teammates' ratings combine (`research/team-ratings/`), and
+  predicting team games from official ratings alone (`research/official-ratings/`).
 
 ```sh
 cd frontend
