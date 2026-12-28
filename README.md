@@ -1,7 +1,7 @@
 # Age of Empires 2:DE Statistics
 
 Statistics pages built on the Age of Empires II matches that
-[aoe2-api](https://github.com/ZetaTwo/aoe2-games-api) collects, served at
+aoe2-api (a private repo) collects, served at
 <https://aoe2stats.zetatwo.dev>.
 
 Still a prototype, with no backend: each page draws from a small export of aoe2-api's Parquet dataset,
@@ -24,7 +24,7 @@ bundled into the site.
   - `official-ratings/`: how the game changes ratings, and predicting team games from them.
   - `team-ratings/`: a rating system of our own for team games. Only a pilot so far.
 
-The articles' data holds only totals and anonymous examples: no player ids on the site.
+The articles' data holds only totals and unnamed examples: no player ids on the site.
 
 ```sh
 cd frontend
@@ -37,3 +37,6 @@ pnpm test
 Every push to `main` builds `ghcr.io/zetatwo/aoe2stats-frontend` and deploys it
 (`.github/workflows/deploy.yml`, [ZetaTwo/infrastructure](https://github.com/ZetaTwo/infrastructure)
 tracks the newest `main-<epoch>-<sha>` tag): a dev site, with no release tags.
+
+## License
+[Apache 2.0](LICENSE)
