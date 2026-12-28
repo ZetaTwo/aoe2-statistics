@@ -7,13 +7,25 @@ import RatingCalculator from '@/components/article/RatingCalculator.vue'
 import RuleHistory from '@/components/article/RuleHistory.vue'
 import ShareBars from '@/components/article/ShareBars.vue'
 import SizePicker from '@/components/article/SizePicker.vue'
-import { changes, otherRules, type Size } from '@/ratings'
+import TeX from '@/components/article/TeX.vue'
+import { changes, K, NEW_GAMES, otherRules, type Size } from '@/ratings'
 
 const percent = (v: number) => `${Math.round(v * 100)}%`
 const signed = (v: number) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1)
 const size = ref<Size>(3)
 const rows = computed(() => changes[size.value])
 const column = (i: number) => rows.value.map((r) => r[i])
+
+const tex = {
+  change: String.raw`\Delta = K\,(W - E), \qquad E = \frac{1}{1 + 10^{(O - S)/400}}`,
+  side: String.raw`S = 0.7\,r + 0.3\,\bar r, \qquad O = \bar o`,
+  newcomer: String.raw`K = ${K}\left(1 + 2\max\!\left(0,\; 1 - \frac{n}{${NEW_GAMES}}\right)\right)`,
+  fair: String.raw`\overline{\Delta} = ${K}\,(\overline{W} - \overline{E})`,
+  replay: String.raw`\begin{aligned} \Delta &= K\,(W - E), \quad E = \frac{1}{1 + 10^{(\bar o - S)/D}} \\ S &= (1 - m)\,r + m\,\bar r \end{aligned}`,
+  chance: String.raw`p = \frac{1}{1 + e^{-(b + w\,(\bar r_1 - \bar r_2))}}`,
+  loss: String.raw`L = -\frac{1}{N} \sum_{\text{games}} \bigl( y \ln p + (1 - y) \ln(1 - p) \bigr)`,
+  share: String.raw`\text{share of the gain} = \frac{L_\text{today} - L_\text{rule}}{L_\text{today} - L_\text{best}}`
+}
 
 const rules = [
   { label: 'Wider scale', value: otherRules.scale / otherRules.all },
@@ -37,10 +49,27 @@ const rules = [
       It is the Elo system from chess. Before a game, the ratings say how likely you are to win. The less expected your
       result, the more your rating moves, by up to 32 points. Between equal players, it is 16 either way.
     </p>
+    <TeX
+      block
+      :tex="tex.change"
+      :where="[
+        ['\\Delta', 'the change in your rating, rounded to whole points'],
+        ['K', `the most it can change: ${K}, or more for new players`],
+        ['W', '1 if you win, 0 if you lose'],
+        ['E', 'how likely the game thinks you are to win'],
+        ['S,\\, O', 'the ratings of your side and of the opponents']
+      ]"
+    />
+    <p>In 1v1, <TeX tex="S" /> and <TeX tex="O" /> are simply the two players' ratings. The rest works like this:</p>
     <ul>
-      <li><strong>In team games, you are measured mostly by yourself.</strong> Your side counts as 70% your own rating and 30% your team's average, against the average of your opponents. So teammates get different changes.</li>
+      <li><strong>In team games, you are measured mostly by yourself.</strong> Your side counts as 70% your own rating and 30% your team's average, against the average of your opponents. So teammates get different changes.
+        <TeX block :tex="tex.side" :where="[['r', 'your own rating'], ['\\bar r', 'the average of your team, with you in it'], ['\\bar o', 'the average of the opponents']]" />
+      </li>
       <li><strong>All team sizes share one rating.</strong> A 2v2 moves the same number as a 4v4.</li>
-      <li><strong>New players move faster.</strong> The first game counts three times as much, falling evenly to normal after 20 games.</li>
+      <li><strong>New players move faster.</strong> The first game counts three times as much, falling evenly to normal after 20 games.
+        <TeX block :tex="tex.newcomer" :where="[['n', 'the games you have played before this one']]" />
+        This is close, not exact: new players' real changes are often a few points off.
+      </li>
       <li><strong>Length doesn't matter.</strong> Losing in ten seconds costs the same as losing in an hour.</li>
     </ul>
     <ArticleFigure title="Work out your change"><RatingCalculator /></ArticleFigure>
@@ -48,12 +77,13 @@ const rules = [
     <h2>Why does it work like this?</h2>
     <p>
       1v1 is simple: there is one opponent to compare you with. In a team game, who should count? The game has answered that
-      in at least five ways. Here is one match under each: a 2000 and a 1000 beat two 1500s.
+      in at least five ways. All use the same equation for the change, with other values
+      for <TeX tex="S" /> and <TeX tex="O" />. Here is one match under each: a 2000 and a 1000 beat two 1500s.
     </p>
     <ArticleFigure title="Points for the same match, under each rule">
       <RuleHistory />
       <template #note>
-        Always with changes of up to 32 points. The first three rules are from the game's announcements and
+        Always with <TeX :tex="`K = ${K}`" />. <TeX tex="\max o" /> is the best opponent's rating. The first three rules are from the game's announcements and
         <a href="https://www.twestaoe.net/tools/elocalculator">T-West's calculator</a>, the last two from our data, which
         starts in October 2026.
       </template>
@@ -76,8 +106,9 @@ const rules = [
     <h2>Is it fair?</h2>
     <p>
       The rule is fair if players win as often as it expects. In 1v1 they nearly do. In team games, the better team wins
-      clearly more often than expected.
+      clearly more often than expected. The difference decides what a player gains or loses in the long run:
     </p>
+    <TeX block :tex="tex.fair" :where="[['\\overline{\\Delta}', 'the average change per game'], ['\\overline{W}', 'the share of games won'], ['\\overline{E}', 'the average of what the game expected']]" />
     <ArticleFigure
       title="How often the side ahead wins"
       :head="['Points ahead', 'Expected by the game', 'Really won', 'Average change per game', 'Player-games']"
@@ -105,14 +136,38 @@ const rules = [
     </p>
     <p>
       So the favourites gain points they shouldn't. Teams 100 to 200 points ahead win 76% of 2v2s, 80% of 3v3s and 78% of
-      4v4s, where the game expects 68%. Their players gain about 3 points per game on average, when it should be 0.
+      4v4s, where the game expects 68%. Their players gain about 3 points per game on average, when it
+      should be 0. For 3v3, that is <TeX :tex="String.raw`${K} \times (0.796 - 0.679) \approx 3.7`" />.
     </p>
 
     <h2>Would another rule be better?</h2>
     <p>
       We replayed the team games since 4 November with other rules, chose the best on the first weeks, and checked how well
-      each predicted the last two. Three changes helped:
+      each predicted the last two. The rules have three settings:
     </p>
+    <TeX
+      block
+      :tex="tex.replay"
+      :where="[
+        ['K', `the size of the steps, now ${K}`],
+        ['D', 'the scale: how many points make a side ten times as likely to win as to lose, now 400'],
+        ['m', 'how much the team counts, now 0.3']
+      ]"
+    />
+    <p>
+      To judge a rule, we turn its ratings into a chance <TeX tex="p" /> that the first team wins, and measure how far that is
+      from what happened (the log-loss, lower is better):
+    </p>
+    <TeX
+      block
+      :tex="tex.chance"
+      :where="[
+        ['\\bar r_1,\\, \\bar r_2', 'the average ratings of the two teams, under the rule being judged'],
+        ['b,\\, w', 'fitted on the first weeks, for each rule and team size']
+      ]"
+    />
+    <TeX block :tex="tex.loss" :where="[['y', '1 if the first team won, 0 if not'], ['N', 'the number of games']]" />
+    <p>Three changes helped:</p>
     <ArticleFigure
       title="Better predictions than today's rule, as a share of the best rule's gain"
       :head="['Change', 'Share of the gain']"
@@ -120,10 +175,11 @@ const rules = [
     >
       <ShareBars :rows="rules" />
       <template #note>
-        Wider scale: 600 instead of 400. Team average only: 100% instead of 30%. Half the change: up to 16 points instead of
-        32. All three: up to 24 points, a scale of 250 and team averages only. The best scale depends on the other two.
+        Wider scale: <TeX tex="D = 600" />. Team average only: <TeX tex="m = 1" />. Half the change: <TeX tex="K = 16" />.
+        All three: <TeX tex="K = 24" />, <TeX tex="D = 250" /> and <TeX tex="m = 1" />. The best scale depends on the other two.
       </template>
     </ArticleFigure>
+    <TeX block :tex="tex.share" />
     <ul>
       <li><strong>Smaller steps.</strong> One game says little about your level, so team ratings now jump around too much.</li>
       <li><strong>Team against team.</strong> Everyone on a team would then gain or lose the same.</li>

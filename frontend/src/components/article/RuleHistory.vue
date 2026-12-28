@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // One match under every team rule the game has used.
+import TeX from './TeX.vue'
 import { ruleHistory } from '@/ratings'
 
 const [a, b, c] = [2000, 1000, 1500]
@@ -17,7 +18,7 @@ const rows = ruleHistory.map((r) => ({
     </thead>
     <tbody>
       <tr v-for="r in rows" :key="r.since">
-        <th scope="row"><strong>{{ r.name }}</strong><span>{{ r.since }}</span></th>
+        <th scope="row"><strong>{{ r.name }}</strong><span>{{ r.since }}</span><TeX class="tex" :tex="r.tex" /></th>
         <td v-for="(x, i) in r.changes" :key="i">{{ signed(x) }}</td>
       </tr>
     </tbody>
@@ -48,6 +49,9 @@ thead th:not(:first-child) {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.tex {
+  display: block;
 }
 strong {
   display: block;

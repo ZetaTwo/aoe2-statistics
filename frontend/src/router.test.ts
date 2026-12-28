@@ -23,10 +23,12 @@ describe('the site', () => {
     }
   })
 
-  it.each(pages)('shows $path under its title', async ({ path, title }) => {
+  it.each(pages)('shows $path under its title', async ({ path, title, kind }) => {
     const w = await open(path)
     expect(w.find('main h1').text()).toBe(title)
     expect(document.title).toContain(title)
+    // Every article shows its equations.
+    expect(w.findAll('main .equation').length > 0).toBe(kind === 'Article')
     expect(w.find('nav .router-link-exact-active').attributes('href')).toBe(path)
   })
 

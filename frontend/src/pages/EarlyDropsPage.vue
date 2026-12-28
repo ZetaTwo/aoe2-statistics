@@ -6,7 +6,8 @@ import DropCalculator from '@/components/article/DropCalculator.vue'
 import GameStrip from '@/components/article/GameStrip.vue'
 import LengthColumns from '@/components/article/LengthColumns.vue'
 import ShareBars from '@/components/article/ShareBars.vue'
-import { drops, type Example } from '@/drops'
+import TeX from '@/components/article/TeX.vue'
+import { chanceIfHonest, drops, type Example, judge } from '@/drops'
 
 const count = (n: number) => n.toLocaleString('en-GB')
 const percent = (v: number, digits = 0) => `${(v * 100).toFixed(digits)}%`
@@ -31,6 +32,23 @@ const limit = ref(sweep.limits.indexOf(420))
 const rate = ref<keyof typeof sweep.found>('0.2')
 const time = (s: number) => (s < 60 ? `${s} seconds` : s === 60 ? '1 minute' : `${s / 60} minutes`)
 const found = computed(() => sweep.drops.map((label, i) => ({ label, value: sweep.found[rate.value][i][limit.value] })))
+
+const [[a1, b1], [a7, b7]] = drops.honest
+const tex = {
+  usual: String.raw`\text{win rate} = \frac{\text{won}}{\text{won} + \text{lost}} \quad \text{(under 5 min)}`,
+  share: String.raw`\text{early losses} = \frac{k}{n} = \frac{\text{lost under the limit}}{\text{all games}}`,
+  added: String.raw`k' = \text{Bin}(k,\; 1 - 2d) + \text{Bin}(n, d)`,
+  found: String.raw`\text{found} = \text{share of players with } k' \ge c`,
+  varies: String.raw`q \sim \text{Beta}(a, b), \qquad k \sim \text{Bin}(n, q)`,
+  tail: String.raw`P(k) = \sum_{i=k}^{n} \binom{n}{i} \frac{\text{B}(i + a,\; n - i + b)}{\text{B}(a, b)}`,
+  fitted: String.raw`\begin{aligned} &\text{1 minute:} && a = ${a1.toFixed(2)} && b = ${b1.toFixed(1)} \\ &\text{7 minutes:} && a = ${a7.toFixed(2)} && b = ${b7.toFixed(1)} \end{aligned}`,
+  both: String.raw`p = \min\bigl(1,\; 2 \min(P_1,\, P_7)\bigr)`,
+  verdict: String.raw`\begin{aligned} &p < 0.01 && \text{suspected} \\ &p < 0.00001 && \text{strong case} \end{aligned}`
+}
+/** A worked example. */
+const example = { games: 100, lost: [5, 14] }
+const each = example.lost.map((k, i) => chanceIfHonest(example.games, k, drops.honest[i][0], drops.honest[i][1]))
+const worked = String.raw`p = 2 \min(${each.map((p) => p.toFixed(5)).join(',\\; ')}) \approx ${judge(example.games, example.lost).chance.toFixed(5)}`
 
 const chances = ['More than 10%', '1–10%', '0.1–1%', '0.001–0.1%', 'Under 0.001%']
 const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, detail: `${count(r.players)} players` }))
@@ -85,8 +103,11 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       Many sites show a player's win rate in games under five minutes. That has two problems. Most players have only a
       few such games, so losing all of them can be bad luck. And someone who knows about the five minutes can wait for six.
     </p>
+    <TeX block :tex="tex.usual" />
+    <p>So we count early losses as a share of <em>all</em> games instead:</p>
+    <TeX block :tex="tex.share" />
     <p>
-      So we count early losses as a share of <em>all</em> games instead. The limit is a trade-off: a longer one is harder to
+      The limit is a trade-off: a longer one is harder to
       wait out, but lets in more honest losses, which hide the drops. Try it on made-up droppers:
     </p>
     <ArticleFigure
@@ -115,14 +136,60 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
         drops added.
       </template>
     </ArticleFigure>
+    <p>In the simulation, the drops take the place of other losses, so the player's win rate stays about the same:</p>
+    <TeX
+      block
+      :tex="tex.added"
+      :where="[
+        ['k,\\, k\'', 'early losses before and after adding drops, if all come before the limit'],
+        ['d', 'the share of games they drop: 5%, 10% or 20%'],
+        ['n', `the number of games: ${sweep.games}`],
+        ['\\text{Bin}(n, d)', 'how many of n games it happens in, if each has the chance d']
+      ]"
+    />
+    <TeX block :tex="tex.found" :where="[['c', 'the cutoff']]" />
     <p>
       We use two limits: 1 minute, best for those who leave at once, and 7 minutes, for those who wait past five.
       Someone who waits longer still isn't found, but then each drop costs them more time.
     </p>
 
+    <h2>How many is too many?</h2>
+    <p>
+      Honest players lose some games early too, and some do so more than others. So we give each honest player their own
+      chance <TeX tex="q" /> of losing a game early, and let it vary between players:
+    </p>
+    <TeX
+      block
+      :tex="tex.varies"
+      :where="[
+        ['q', 'the chance that a game is an early loss, for one player'],
+        ['a,\\, b', 'how the chance varies between players'],
+        ['k,\\, n', 'the player\'s early losses and all their games']
+      ]"
+    />
+    <p>The chance that an honest player has <TeX tex="k" /> early losses or more is then:</p>
+    <TeX block :tex="tex.tail" :where="[['\\text{B}', 'the beta function']]" />
+    <p>
+      We fitted <TeX tex="a" /> and <TeX tex="b" /> to players who rarely lose within two minutes. We picked those players by
+      half of their games, and used the other half for the fit:
+    </p>
+    <TeX block :tex="tex.fitted" />
+    <p>
+      That means <TeX :tex="String.raw`a / (a + b) = ${percent(a1 / (a1 + b1), 1).replace('%', '\\%')}`" /> of an average honest
+      player's games are lost in under a minute, and {{ percent(a7 / (a7 + b7), 1) }} in under seven. We take the less likely
+      of the two results, and double it because there were two chances to be unlucky:
+    </p>
+    <TeX block :tex="tex.both" :where="[['P_1,\\, P_7', 'the chance above for each limit']]" />
+    <TeX block :tex="tex.verdict" />
+    <p>
+      For example, take {{ example.games }} games with {{ example.lost[0] }} losses in under a minute and
+      {{ example.lost[1] }} in under seven:
+    </p>
+    <TeX block :tex="worked" />
+
     <h2>Try it</h2>
     <p>
-      Honest players lose some games early too, and how many varies. A player is <strong>suspected</strong> if fewer than 1
+      A player is <strong>suspected</strong> if fewer than 1
       in 100 honest players would lose this many games this early, and a <strong>strong case</strong> below 1 in 100,000.
     </p>
     <ArticleFigure title="Judge a player">

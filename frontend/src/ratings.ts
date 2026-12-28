@@ -13,9 +13,9 @@ export const newcomers = raw.newcomers as Record<TeamSize, { teams: number; won:
 
 /** Games until a new player's rating stops changing faster. */
 export const NEW_GAMES = 20
-const K = 32
-const SCALE: Record<TeamSize, number> = { 2: 240, 3: 200, 4: 210 }
-const NEWCOMER = 800
+export const K = 32
+export const SCALE: Record<TeamSize, number> = { 2: 240, 3: 200, 4: 210 }
+export const NEWCOMER = 800
 
 const mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length
 const elo = (lead: number, scale: number) => 1 / (1 + 10 ** (-lead / scale))
@@ -33,12 +33,12 @@ const past = (side: (own: number, team: number[]) => number, against = mean): Ch
 const mix = (share: number) => (own: number, team: number[]) => (1 - share) * own + share * mean(team)
 
 /** The team rules the game has used (README.md, "How the game updates ratings"). */
-export const ruleHistory: { since: string; name: string; change: Change }[] = [
-  { since: 'Until May 2021', name: 'You against the best opponent', change: past(mix(0), (x) => Math.max(...x)) },
-  { since: 'From May 2021', name: 'Team against team', change: past(mix(1)) },
-  { since: 'From July 2022', name: 'You against the opponents', change: past(mix(0)) },
-  { since: 'By October 2026', name: 'You, with 10% team', change: past(mix(0.1)) },
-  { since: 'From 3 November 2026', name: 'You, with 30% team', change: past(mix(0.3)) }
+export const ruleHistory: { since: string; name: string; tex: string; change: Change }[] = [
+  { since: 'Until May 2021', name: 'You against the best opponent', tex: 'S = r,\\; O = \\max o', change: past(mix(0), (x) => Math.max(...x)) },
+  { since: 'From May 2021', name: 'Team against team', tex: 'S = \\bar r,\\; O = \\bar o', change: past(mix(1)) },
+  { since: 'From July 2022', name: 'You against the opponents', tex: 'S = r,\\; O = \\bar o', change: past(mix(0)) },
+  { since: 'By October 2026', name: 'You, with 10% team', tex: 'S = 0.9\\,r + 0.1\\,\\bar r,\\; O = \\bar o', change: past(mix(0.1)) },
+  { since: 'From 3 November 2026', name: 'You, with 30% team', tex: 'S = 0.7\\,r + 0.3\\,\\bar r,\\; O = \\bar o', change: past(mix(0.3)) }
 ]
 
 /** The chance that team `a` beats team `b`: averages, with a newcomer's 1000 counted as 800. */
