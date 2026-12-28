@@ -1,22 +1,30 @@
-# aoe2-statistics
+# Age of Empires 2:DE Statistics
 
 Statistics pages built on the Age of Empires II matches that
 [aoe2-api](https://github.com/ZetaTwo/aoe2-games-api) collects, served at
 <https://aoe2stats.zetatwo.dev>.
 
-Still a prototype, with no backend: a chart of civ win rates on ranked 1v1 Arabia by month, and
-articles on players who keep leaving games early, on how ratings change and on which team is the
-favourite. Each draws from a small export of aoe2-api's
-Parquet dataset bundled into the site.
+Still a prototype, with no backend: each page draws from a small export of aoe2-api's Parquet dataset,
+bundled into the site.
+
+| Page | Shows | Data in `frontend/src/data/` made by |
+| --- | --- | --- |
+| `/civs/arabia-1v1` | Civ win rates on ranked 1v1 Arabia by month | `export/` |
+| `/early-drops` | How to tell players who keep leaving games early, with a calculator | `research/early-drops/article.py` |
+| `/ratings/changes` | The rule behind rating changes, its history and where it is off, with a calculator | `research/official-ratings/article.py` |
+| `/ratings/teams` | Which team is the favourite, and whether the average is a good measure, with a calculator | `research/official-ratings/article.py` |
 
 - `frontend/`: the site (Vue 3, TypeScript, Vite, pnpm), served by Caddy in production. A new page is an
   entry in `src/pages/index.ts`, which makes the navigation, front page and routes, and a component
   beside it. Articles are built from the pieces in `src/components/article/`.
-- `export/`: the export's SQL (run by DuckDB) and the script that turns its output into the bundled
-  `frontend/src/data/arabia-1v1.json`, and how to rerun it (`export/README.md`).
-- `research/`: experiments on the same data: how teammates' ratings combine (`research/team-ratings/`),
-  predicting team games from official ratings alone (`research/official-ratings/`), and finding players
-  who drop games on purpose (`research/early-drops/`).
+- `export/`: the Arabia chart's SQL (run by DuckDB), the script that turns its output into JSON, and how
+  to rerun it (`export/README.md`).
+- `research/`: the experiments behind the articles, each with its method and results in a `README.md`:
+  - `early-drops/`: finding players who drop games on purpose. `drops.py` scores one player.
+  - `official-ratings/`: how the game changes ratings, and predicting team games from them.
+  - `team-ratings/`: a rating system of our own for team games. Only a pilot so far.
+
+The articles' data holds only totals and anonymous examples: no player ids on the site.
 
 ```sh
 cd frontend

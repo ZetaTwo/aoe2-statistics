@@ -4,7 +4,7 @@ import { pages } from '@/pages'
 import HomePage from '@/pages/HomePage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
 
-const SITE = 'AoE2 stats'
+const SITE = 'AoE2:DE Stats'
 
 export function makeRouter(history: RouterHistory = createWebHistory()) {
   const router = createRouter({
