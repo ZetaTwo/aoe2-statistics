@@ -11,7 +11,7 @@ const HEIGHT = 190
 const TOP = 8
 const BOTTOM = 166
 const LEFT = 54
-const [MIN, MAX] = [0.08, 90]
+const [MIN, MAX] = [0.1, 120]
 const { element, width } = useWidth()
 
 const right = computed(() => width.value - 8)
@@ -39,7 +39,7 @@ function find(e: PointerEvent) {
   <div ref="element" class="strip">
     <svg :width="width" :height="HEIGHT" role="img" :aria-label="label" @pointermove="find" @pointerleave="near = undefined">
       <g class="axis">
-        <template v-for="m in [10 / 60, 1, 7, 20, 60]" :key="m">
+        <template v-for="m in [10 / 60, 1, 7, 25, 90]" :key="m">
           <line :x1="LEFT" :x2="right" :y1="y(m)" :y2="y(m)" :class="{ limit: drops.limits.includes(m * 60) }" />
           <text :x="LEFT - 6" :y="y(m)" text-anchor="end" dominant-baseline="central">{{ time(m) }}</text>
         </template>

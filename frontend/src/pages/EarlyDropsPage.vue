@@ -18,7 +18,7 @@ const about: Record<string, { title: string; text: string }> = {
   ordinary: { title: 'An ordinary player', text: 'Wins and losses are mixed, and quick losses are rare. The very short wins are opponents leaving.' },
   early: {
     title: 'A player who often loses early',
-    text: 'Many losses, but spread out between 7 and 15 minutes, where a lost early fight can end a game. This is not dropping.'
+    text: 'Many losses, but spread out between 10 and 25 minutes, where a lost early fight can end a game. This is not dropping.'
   },
   strong: {
     title: 'A strong case',
@@ -39,14 +39,14 @@ const tex = {
   share: String.raw`\text{early losses} = \frac{k}{n} = \frac{\text{lost under the limit}}{\text{all games}}`,
   added: String.raw`k' = \text{Bin}(k,\; 1 - 2d) + \text{Bin}(n, d)`,
   found: String.raw`\text{found} = \text{share of players with } k' \ge c`,
-  varies: String.raw`q \sim \text{Beta}(a, b), \qquad k \sim \text{Bin}(n, q)`,
-  tail: String.raw`P(k) = \sum_{i=k}^{n} \binom{n}{i} \frac{\text{B}(i + a,\; n - i + b)}{\text{B}(a, b)}`,
+  varies: String.raw`q \sim \text{Beta}(a, b), \qquad K \sim \text{Bin}(n, q)`,
+  tail: String.raw`P(K \ge k) = \sum_{i=k}^{n} \binom{n}{i} \frac{\text{B}(i + a,\; n - i + b)}{\text{B}(a, b)}`,
   fitted: String.raw`\begin{aligned} &\text{1 minute:} && a = ${a1.toFixed(2)} && b = ${b1.toFixed(1)} \\ &\text{7 minutes:} && a = ${a7.toFixed(2)} && b = ${b7.toFixed(1)} \end{aligned}`,
   both: String.raw`p = \min\bigl(1,\; 2 \min(P_1,\, P_7)\bigr)`,
   verdict: String.raw`\begin{aligned} &p < 0.01 && \text{suspected} \\ &p < 0.00001 && \text{strong case} \end{aligned}`
 }
 /** A worked example. */
-const example = { games: 100, lost: [5, 14] }
+const example = { games: 100, lost: [4, 12] }
 const each = example.lost.map((k, i) => chanceIfHonest(example.games, k, drops.honest[i][0], drops.honest[i][1]))
 const worked = String.raw`p = 2 \min(${each.map((p) => p.toFixed(5)).join(',\\; ')}) \approx ${judge(example.games, example.lost).chance.toFixed(5)}`
 
@@ -65,11 +65,13 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
     <p>
       We looked at {{ count(everyone) }} players with at least 50 ranked 1v1 games between 20 October and 27 December 2026.
       {{ count(strong) }} of them, or {{ percent(strong / everyone, 1) }}, lose early so often that chance is no explanation.
+      All game lengths here are <strong>in-game time</strong> (which runs at 1.7× real time on Normal speed) — or
+      <a href="#calculator">jump straight to the calculator</a>.
     </p>
 
     <h2>What it looks like</h2>
     <p>
-      Here are three real players, unnamed. Each dot is a game: the higher, the longer it lasted.
+      Here are three real players, unnamed. Each dot is a game: the higher, the longer it lasted on the in-game clock.
     </p>
     <p class="key"><i class="won"></i>Won <i class="lost"></i>Lost <span>Dashed lines: 1 and 7 minutes</span></p>
     <ArticleFigure v-for="e in drops.examples" :key="e.kind" :title="about[e.kind].title">
@@ -82,19 +84,20 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
 
     <h2>Most of it happens in the first minute</h2>
     <p>
-      The strong cases lose {{ percent(drops.lengths.strong[0]) }} of all their games in under a minute. For ordinary
-      players it is {{ percent(drops.lengths.ordinary[0], 1) }}. The gap is gone after about ten minutes. Of the
+      The strong cases lose {{ percent(drops.lengths.strong[0]) }} of all their games in under an in-game minute. For ordinary
+      players it is {{ percent(drops.lengths.ordinary[0], 1) }}. The gap is gone after about 15 minutes. Of the
       longer games, the strong cases even lose fewer: they are often the better player.
     </p>
     <ArticleFigure
-      title="Games lost, by length, as a share of all games"
-      :head="['Minutes', 'Ordinary players', 'Strong cases']"
+      title="Games lost, by in-game length, as a share of all games"
+      :head="['In-game minutes', 'Ordinary players', 'Strong cases']"
       :rows="drops.lengths.ordinary.map((v, m) => [`${m}–${m + 1}`, percent(v, 1), percent(drops.lengths.strong[m], 1)])"
     >
       <LengthColumns :first="drops.lengths.ordinary" :second="drops.lengths.strong" :names="['Ordinary players', 'Strong cases']" />
       <template #note>
-        Strong cases were chosen by their losses in the first seven minutes, so a difference there is expected. Its shape
-        is not.
+        Strong cases were chosen by their losses in the first seven minutes, so having more losses there is expected — having
+        nearly all of them in the first minute is not. Games of 30 minutes or longer are left out of the chart, though the
+        shares are out of all games.
       </template>
     </ArticleFigure>
 
@@ -132,17 +135,21 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       <ShareBars :rows="found" />
       <template #note>
         Simulated: drops added to {{ sweep.games }} games of each of {{ count(sweep.players) }} real players who rarely lose
-        early. The cutoff, here {{ sweep.cutoffs[limit] }} early losses, is set so that about 1% of them are flagged with no
-        drops added.
+        early. Testing one limit on its own, the cutoff (here {{ sweep.cutoffs[limit] }} early losses) is set so that at most
+        1% of them are flagged with no drops added; our two-limit rule below splits that 1% budget across both limits (0.5% each).
       </template>
     </ArticleFigure>
-    <p>In the simulation, the drops take the place of other losses, so the player's win rate stays about the same:</p>
+    <p>
+      In the simulation, Elo keeps each player's overall win rate near 50%: honest players lose roughly half their games, so
+      dropping a share <TeX tex="d" /> of all games replaces about <TeX tex="2d" /> of their other losses. When the whole drop
+      window falls before the limit:
+    </p>
     <TeX
       block
       :tex="tex.added"
       :where="[
-        ['k,\\, k\'', 'early losses before and after adding drops, if all come before the limit'],
-        ['d', 'the share of games they drop: 5%, 10% or 20%'],
+        ['k,\\, k\'', 'early losses before and after adding drops (when a limit cuts through a drop window, only the share before the limit is added)'],
+        ['d', 'the share of all games they drop: 5%, 10% or 20%'],
         ['n', `the number of games: ${sweep.games}`],
         ['\\text{Bin}(n, d)', 'how many of n games it happens in, if each has the chance d']
       ]"
@@ -163,15 +170,16 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       :tex="tex.varies"
       :where="[
         ['q', 'the chance that a game is an early loss, for one player'],
-        ['a,\\, b', 'how the chance varies between players'],
-        ['k,\\, n', 'the player\'s early losses and all their games']
+        ['a,\\, b', 'how that chance varies between honest players'],
+        ['K,\\, n', 'a player\'s early losses out of n games']
       ]"
     />
     <p>The chance that an honest player has <TeX tex="k" /> early losses or more is then:</p>
     <TeX block :tex="tex.tail" :where="[['\\text{B}', 'the beta function']]" />
     <p>
-      We fitted <TeX tex="a" /> and <TeX tex="b" /> to players who rarely lose within two minutes. We picked those players by
-      half of their games, and used the other half for the fit:
+      We fitted <TeX tex="a" /> and <TeX tex="b" /> to players who rarely lose within two in-game minutes. To avoid
+      circularity, we selected those players using every other game, and fitted <TeX tex="a" /> and <TeX tex="b" /> on the
+      games in between:
     </p>
     <TeX block :tex="tex.fitted" />
     <p>
@@ -182,12 +190,16 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
     <TeX block :tex="tex.both" :where="[['P_1,\\, P_7', 'the chance above for each limit']]" />
     <TeX block :tex="tex.verdict" />
     <p>
-      For example, take {{ example.games }} games with {{ example.lost[0] }} losses in under a minute and
-      {{ example.lost[1] }} in under seven:
+      For example, take {{ example.games }} games with {{ example.lost[0] }} losses in under 1 in-game minute and
+      {{ example.lost[1] }} in under 7:
     </p>
     <TeX block :tex="worked" />
+    <p>
+      Four losses in under a minute would pass on its own, but 12 in under seven puts <TeX tex="p" /> below <TeX tex="0.01" />,
+      so this player is <strong>suspected</strong>.
+    </p>
 
-    <h2>Try it</h2>
+    <h2 id="calculator">Try it</h2>
     <p>
       A player is <strong>suspected</strong> if fewer than 1
       in 100 honest players would lose this many games this early, and a <strong>strong case</strong> below 1 in 100,000.
@@ -202,8 +214,8 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       again on later games only. Nearly all strong cases were suspected again, and milder ones less often.
     </p>
     <ArticleFigure
-      title="Suspected again in later games, by how likely the first result was for an honest player"
-      :head="['Chance if honest', 'Players', 'Suspected again', 'Later win rate in 15+ min games']"
+      title="Players suspected in later games, by how likely their first result was if honest"
+      :head="['Chance if honest (first period)', 'Players', 'Suspected in later games', 'Later win rate in 15+ min games']"
       :rows="drops.later.map((r, i) => [chances[i], count(r.players), percent(r.again), percent(r.longWon)])"
     >
       <ShareBars :rows="later" />
@@ -218,8 +230,12 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
     <ul>
       <li><strong>Why a player left.</strong> Crashes and bad connections count too. This is a reason to look closer, not proof.</li>
       <li><strong>Mild cases for sure.</strong> With thousands of players checked, some honest ones will be suspected.</li>
-      <li><strong>Drops after seven minutes.</strong> They look too much like ordinary early losses.</li>
+      <li><strong>Drops after seven in-game minutes.</strong> They look too much like ordinary early losses.</li>
     </ul>
+    <p>
+      Next: why leaving after ten seconds lowers a rating just as much as losing after an hour — see
+      <RouterLink to="/ratings/changes">how your rating changes after a game</RouterLink>.
+    </p>
   </article>
 </template>
 

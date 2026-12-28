@@ -41,7 +41,7 @@ const hovered = ref<number>()
             <text :x="LEFT - 6" :y="y(t)" text-anchor="end" dominant-baseline="central">{{ Math.round(t * 100) }}%</text>
           </template>
           <text v-for="m in [0, 5, 10, 15, 20, 25]" :key="m" :x="LEFT + slot * m" :y="BOTTOM + 16">{{ m }}</text>
-          <text :x="width" :y="HEIGHT - 4" text-anchor="end">Game length, minutes</text>
+          <text :x="width" :y="HEIGHT - 4" text-anchor="end">Game length, in-game minutes</text>
         </g>
         <g v-for="(_, m) in first" :key="m" @pointerenter="hovered = m">
           <rect :x="LEFT + slot * m" :y="TOP" :width="slot" :height="BOTTOM - TOP" :class="['hit', { on: hovered === m }]" />
