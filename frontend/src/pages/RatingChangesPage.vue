@@ -103,9 +103,9 @@ const rules = [
       guess.
     </p>
 
-    <h2>Is it fair?</h2>
+    <h2>Does it expect the right results?</h2>
     <p>
-      The rule is fair if players win as often as it expects. In 1v1 they nearly do. In team games, the better team wins
+      If the rule is right about who is likely to win, players win as often as it expects. In 1v1 they nearly do. In team games, the better team wins
       clearly more often than expected. The difference decides what a player gains or loses in the long run:
     </p>
     <TeX block :tex="tex.fair" :where="[['\\overline{\\Delta}', 'the average change per game'], ['\\overline{W}', 'the share of games won'], ['\\overline{E}', 'the average of what the game expected']]" />
@@ -135,9 +135,9 @@ const rules = [
       team as a whole is much better. The game treats a team 100 points ahead like one player 100 points ahead.
     </p>
     <p>
-      So the favourites gain points they shouldn't. Teams 100 to 200 points ahead win 76% of 2v2s, 80% of 3v3s and 78% of
-      4v4s, where the game expects 68%. Their players gain about 3 points per game on average, when it
-      should be 0. For 3v3, that is <TeX :tex="String.raw`${K} \times (0.796 - 0.679) \approx 3.7`" />.
+      So favourites in team games slowly gain points, and underdogs lose them. Teams 100 to 200 points ahead win 76% of 2v2s, 80% of 3v3s and 78% of
+      4v4s, where the game expects 68%. Their players gain about 3 points per game on average, where a
+      rule that expects the right results would give 0. For 3v3, that is <TeX :tex="String.raw`${K} \times (0.796 - 0.679) \approx 3.7`" />.
     </p>
 
     <h2>Would another rule be better?</h2>
