@@ -26,6 +26,7 @@ uv run research/early-drops/drops.py score PROFILE_ID   # one player
 uv run research/early-drops/drops.py list 20            # the most suspicious players
 uv run research/early-drops/drops.py calibrate          # redo honest.json
 uv run research/early-drops/drops.py validate           # the results below
+uv run research/early-drops/article.py                  # redo the data of the site's article
 ```
 
 These read `matches.parquet`, made by `extract.sql` (run it like `export/arabia-1v1.sql`, see `export/README.md`), from 2026-10-20 to 12-27 unless given other dates. `score_player` needs only the lengths and results of a player's games, and `honest.json`.

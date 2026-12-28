@@ -1,0 +1,63 @@
+// The game's rating rule and a better guess at who wins team games, as worked out in
+// research/official-ratings (README.md), and that research's export (article.py).
+import raw from '@/data/ratings.json'
+
+export type Size = 1 | 2 | 3 | 4
+export type TeamSize = 2 | 3 | 4
+
+/** changes[size]: [lead, expected, won, average change, player-games] by how far a side is ahead. */
+export const changes = raw.changes as unknown as Record<Size, number[][]>
+/** teams[size]: [lead, won, our formula, Elo on averages, matches] for the team ahead on average. */
+export const teams = raw.teams as unknown as Record<TeamSize, number[][]>
+export const newcomers = raw.newcomers as Record<TeamSize, { teams: number; won: number; average: number; corrected: number }>
+
+/** Games until a new player's rating stops changing faster. */
+export const NEW_GAMES = 20
+const K = 32
+const SCALE: Record<TeamSize, number> = { 2: 240, 3: 200, 4: 210 }
+const NEWCOMER = 800
+
+const mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length
+const elo = (lead: number, scale: number) => 1 / (1 + 10 ** (-lead / scale))
+
+/** What the game expects of the first player of `team`, and their change in rating for a win and a loss. */
+export function ratingChange(team: number[], opponents: number[], games: number) {
+  const expected = elo(0.7 * team[0] + 0.3 * mean(team) - mean(opponents), 400)
+  const k = K * (1 + 2 * Math.max(0, 1 - games / NEW_GAMES))
+  return { expected, win: k * (1 - expected), loss: -k * expected }
+}
+
+type Change = (own: number, team: number[], opponents: number[], won: number) => number
+const past = (side: (own: number, team: number[]) => number, against = mean): Change =>
+  (own, team, opponents, won) => K * (won - elo(side(own, team) - against(opponents), 400))
+const mix = (share: number) => (own: number, team: number[]) => (1 - share) * own + share * mean(team)
+
+/** The team rules the game has used (README.md, "How the game updates ratings"). */
+export const ruleHistory: { since: string; name: string; change: Change }[] = [
+  { since: 'Until May 2021', name: 'You against the best opponent', change: past(mix(0), (x) => Math.max(...x)) },
+  { since: 'From May 2021', name: 'Team against team', change: past(mix(1)) },
+  { since: 'From July 2022', name: 'You against the opponents', change: past(mix(0)) },
+  { since: 'By October 2026', name: 'You, with 10% team', change: past(mix(0.1)) },
+  { since: 'From 3 November 2026', name: 'You, with 30% team', change: past(mix(0.3)) }
+]
+
+/** The chance that team `a` beats team `b`: averages, with a newcomer's 1000 counted as 800. */
+export function teamChance(a: number[], b: number[]): number {
+  const level = (team: number[]) => mean(team.map((r) => (r === 1000 ? NEWCOMER : r)))
+  return elo(level(a) - level(b), SCALE[a.length as TeamSize])
+}
+
+/** Log-loss on the recent matches against the average's, in 1e-5; `none` is without ratings (README.md, "Results"). */
+const log = {
+  2: { none: 2732, best: 1167, worst: 1113, lean: 0, ranks: 1, spread: 1, curve: -40 },
+  3: { none: 4758, best: 2558, worst: 2401, lean: 3, ranks: -4, spread: -1, curve: -34 },
+  4: { none: 3733, best: 1986, worst: 2709, lean: -38, ranks: -30, spread: -39, curve: -24 }
+}
+export type Measure = 'average' | Exclude<keyof (typeof log)[2], 'none'>
+/** How much a measure of team strength helps over no ratings, as a share of what the average does. */
+export function gain(size: TeamSize, measure: Measure): number {
+  const { none, ...rest } = log[size]
+  return measure === 'average' ? 1 : (none - rest[measure]) / none
+}
+/** Gains in log-loss over the official team rule for other settings (README.md, "Would another rule predict better?"). */
+export const otherRules = { scale: 135, team: 495, k: 625, all: 1089 }

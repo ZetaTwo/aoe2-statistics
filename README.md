@@ -4,10 +4,14 @@ Statistics pages built on the Age of Empires II matches that
 [aoe2-api](https://github.com/ZetaTwo/aoe2-games-api) collects, served at
 <https://aoe2stats.zetatwo.dev>.
 
-For now a proof of concept with no backend: one chart, civ win rates on ranked 1v1 Arabia by
-month, drawn from an export of aoe2-api's Parquet dataset bundled into the site.
+Still a prototype, with no backend: a chart of civ win rates on ranked 1v1 Arabia by month, and
+articles on players who keep leaving games early, on how ratings change and on which team is the
+favourite. Each draws from a small export of aoe2-api's
+Parquet dataset bundled into the site.
 
-- `frontend/`: the site (Vue 3, TypeScript, Vite, pnpm), served by Caddy in production.
+- `frontend/`: the site (Vue 3, TypeScript, Vite, pnpm), served by Caddy in production. A new page is an
+  entry in `src/pages/index.ts`, which makes the navigation, front page and routes, and a component
+  beside it. Articles are built from the pieces in `src/components/article/`.
 - `export/`: the export's SQL (run by DuckDB) and the script that turns its output into the bundled
   `frontend/src/data/arabia-1v1.json`, and how to rerun it (`export/README.md`).
 - `research/`: experiments on the same data: how teammates' ratings combine (`research/team-ratings/`),
