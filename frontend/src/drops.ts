@@ -6,7 +6,7 @@ export type Verdict = 'ordinary' | 'suspected' | 'strong'
 
 export interface Example {
   kind: string
-  /** Length of each game in minutes, oldest first, rounded. */
+  /** In-game length of each game in minutes (1.7× real time), oldest first, rounded. */
   minutes: number[]
   /** 1 where the player won. */
   won: number[]

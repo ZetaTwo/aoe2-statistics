@@ -17,7 +17,8 @@ import numpy as np
 from scipy import optimize, stats
 
 HERE = Path(__file__).parent
-LIMITS = (60, 420)  # seconds: leaving at once, and waiting past the usual five minutes
+LIMITS = (60, 420)  # in-game seconds: leaving at once, and waiting past the usual five minutes
+SPEED = 1.7  # ranked Random Map runs at Normal speed: 1.7 in-game seconds per real second
 FALSE_ALARMS = 0.01  # share of honest players flagged, split evenly between the limits
 STRONG = 1e-5  # chance if honest below which nearly all keep dropping later
 PERIOD = ("2026-10-20", "2026-12-28")  # from when the dataset has nearly every match
@@ -35,7 +36,7 @@ def cutoff(games, a, b):
 
 
 def score_player(seconds, won, honest):
-    """Judge one player by the length in seconds and the result of all their ranked 1v1 games."""
+    """Judge one player by the in-game length in seconds and the result of all their ranked 1v1 games."""
     seconds, won = np.asarray(seconds), np.asarray(won, bool)
     n = len(seconds)
     lost = [int((~won & (seconds < t)).sum()) for t in LIMITS]
@@ -52,7 +53,7 @@ def score_player(seconds, won, honest):
 
 def games_sql(since, until):
     return f"""
-        SELECT players[i] AS player, started_at, match_id, duration_s AS seconds, won[i] AS won
+        SELECT players[i] AS player, started_at, match_id, (duration_s * {SPEED})::DOUBLE AS seconds, won[i] AS won
         FROM (SELECT *, unnest([1, 2]) AS i FROM '{HERE / "matches.parquet"}'
               WHERE started_at >= '{since}' AND started_at < '{until}')"""
 

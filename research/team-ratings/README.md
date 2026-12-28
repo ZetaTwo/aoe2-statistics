@@ -65,7 +65,7 @@ Run two versions of the update from the start: **equal** as above, and **weighte
 - **Per-match log-loss filtering:**
   - *Primary metric:* Accumulate log-loss only on matches where **every player in the lobby** has $n_i \ge 10$ prior shadow games.
   - *Sanity check:* Also track total log-loss across *all* matches to ensure the placement $K$-decay improves newcomer calibration.
-- **Matches used:** at least five minutes long, two full teams, one winner, all ratings known.
+- **Matches used:** at least five in-game minutes long (1.7× real time on Normal speed; the initial pilot snapshot on disk used 300 real seconds = 8.5 in-game minutes), two full teams, one winner, all ratings known.
 - **Grid Search:** Run the full chronological replay separately for 2v2, 3v3, and 4v4 over a grid of:
   - $\alpha$ from $-6$ to $8$ (`pilot.py` prints it as `alpha*1000`)
   - Steady-state $K_{\text{base}}$ from `6` to `256`

@@ -29,6 +29,7 @@ MIXES = [0.0, 0.3, 0.6, 1.0]
 OFFICIAL = (32.0, 400.0, 0.3)
 SINCE = "2026-11-04"  # the first full day of the present team rule (README.md)
 NEW = 20  # games until a new player's K is down to normal
+SPEED = 1.7  # ranked Random Map runs at Normal speed: 1.7 in-game seconds per real second
 
 
 @nb.njit(fastmath=True)
@@ -72,7 +73,7 @@ def load(sizes):
     t = con.execute(f"SELECT epoch(started_at)::BIGINT s, size::BIGINT size, duration_s, won0 FROM '{path}' WHERE {chosen}").fetchnumpy()
     f = con.execute(f"SELECT unnest(players) p, unnest(official)::DOUBLE o, unnest(change)::DOUBLE c FROM '{path}' WHERE {chosen}").fetchnumpy()
     ids, players = np.unique(f["p"], return_inverse=True)
-    d = dict(s=np.asarray(t["s"]), size=np.asarray(t["size"]), long=np.asarray(t["duration_s"]) >= 300,
+    d = dict(s=np.asarray(t["s"]), size=np.asarray(t["size"]), long=np.asarray(t["duration_s"]) * SPEED >= 300,
              won0=np.asarray(t["won0"]).astype(float), first=np.r_[0, np.cumsum(2 * np.asarray(t["size"]))],
              players=players.astype(np.int64), official=np.asarray(f["o"]), change=np.asarray(f["c"]), count=len(ids))
     assert (np.diff(d["s"]) >= 0).all() and d["first"][-1] == len(players)

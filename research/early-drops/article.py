@@ -38,8 +38,8 @@ con.execute(f"CREATE TABLE g AS SELECT s.*, v.verdict, v.n FROM ({games_sql(*PER
 
 
 def lengths():
-    """Lost games per minute of length, as a share of all games of ordinary and of strong players."""
-    rows = con.execute("""SELECT verdict, least(seconds // 60, 60)::INT AS minute, count(*) FILTER (NOT won), count(*)
+    """Lost games per in-game minute of length, as a share of all games of ordinary and of strong players."""
+    rows = con.execute("""SELECT verdict, least(floor(seconds / 60), 60)::INT AS minute, count(*) FILTER (NOT won), count(*)
                           FROM g WHERE verdict <> 'suspected' GROUP BY ALL""").fetchall()
     out = {}
     for name in ("ordinary", "strong"):
@@ -52,13 +52,13 @@ def lengths():
 def examples():
     """Three players with about 120 games: ordinary, one who loses early in honest ways, and a strong case."""
     share = con.execute("""SELECT player, any_value(verdict), avg((NOT won AND seconds < 60)::INT),
-                                  avg((NOT won AND seconds BETWEEN 420 AND 900)::INT), avg(won::INT),
+                                  avg((NOT won AND seconds BETWEEN 600 AND 1500)::INT), avg(won::INT),
                                   avg((NOT won AND seconds < 420)::INT)
                            FROM g WHERE n BETWEEN 110 AND 130 GROUP BY player ORDER BY player""").fetchall()
     middle = lambda rows, key: sorted(rows, key=key)[len(rows) // 2]
     even = [r for r in share if 0.45 <= r[4] <= 0.55]
     ordinary = middle([r for r in even if r[1] == "ordinary" and 0 < r[5] <= 0.03 and r[3] < 0.12], lambda r: r[3])
-    early = max((r for r in even if r[1] == "ordinary" and r[2] <= 0.01), key=lambda r: r[3])
+    early = max((r for r in even if r[1] == "ordinary" and r[2] <= 0.01 and r[5] <= 0.04), key=lambda r: r[3])
     strong = middle([r for r in even if r[1] == "strong" and 0.25 <= r[2] <= 0.4], lambda r: r[2])
     out = []
     for name, r in (("ordinary", ordinary), ("early", early), ("strong", strong)):
@@ -121,6 +121,6 @@ data = {
 OUTPUT.write_text("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in data.items()) + "\n}\n")
 for e in data["examples"]:
     m, w = np.array(e["minutes"]), np.array(e["won"], bool)
-    print(e["kind"], len(m), "games, won", w.mean().round(2), "lost under 1 min", int((~w & (m < 1)).sum()), "under 7", int((~w & (m < 7)).sum()), "7-15", int((~w & (m >= 7) & (m < 15)).sum()))
+    print(e["kind"], len(m), "games, won", w.mean().round(2), "lost under 1 min", int((~w & (m < 1)).sum()), "under 7", int((~w & (m < 7)).sum()), "10-25", int((~w & (m >= 10) & (m <= 25)).sum()))
 print({k: data[k] for k in ("players", "later")}, {k: v[:8] for k, v in data["lengths"].items()})
 print(data["sweep"])

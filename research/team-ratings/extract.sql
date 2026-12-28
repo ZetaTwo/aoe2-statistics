@@ -1,7 +1,7 @@
 -- Ranked Random Map team games (match types 7, 8, 9) for pilot.py, oldest first, one row per match:
 -- its start, team size, whether team 0 won, and each team's players and official ratings before it.
 -- Run by DuckDB like export/arabia-1v1.sql (export/README.md); writes matches.parquet here.
--- Kept: two full teams, one of which won, every rating known, at least five minutes.
+-- Kept: two full teams, one of which won, every rating known, at least five in-game minutes (1.7x Normal speed).
 .output /dev/null
 SET TimeZone = 'UTC';
 CREATE SECRET (
@@ -30,7 +30,7 @@ COPY (
            list(profile_id ORDER BY team_id, profile_id) AS players,
            list(old_rating ORDER BY team_id, profile_id) AS official
     FROM read_parquet(getvariable('files'))
-    WHERE duration_s >= 300
+    WHERE duration_s * 1.7 >= 300
     GROUP BY match_id
     HAVING count(*) = 2 * size
        AND count(*) FILTER (WHERE team_id = 0) = size

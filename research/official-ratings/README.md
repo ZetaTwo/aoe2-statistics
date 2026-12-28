@@ -6,9 +6,9 @@ Given only the players' official team ratings before a match, does any way of co
 The site has two articles on this, `/ratings/changes` and `/ratings/teams`. `article.py` exports their data; the gains of the rules, from the tables below, are in `frontend/src/ratings.ts`.
 
 ## Method
-`aggregate.py`, on the matches from `../team-ratings/extract.sql` (ranked 2v2, 3v3 and 4v4 of at least five minutes). Each formula gives a logistic regression's win probability, fitted on earlier matches and judged by log-loss on later ones:
+`aggregate.py`, on ranked 2v2, 3v3 and 4v4 of at least five in-game minutes (1.7× real time on Normal speed; from `changes.parquet` since 2026-10-20, and `../team-ratings/extract.sql` earlier). Each formula gives a logistic regression's win probability, fitted on earlier matches and judged by log-loss on later ones:
 
-- **Recent:** fitted on 2026-10-20 to 12-12, judged on 12-13 to 12-27 (63k, 29k and 60k matches).
+- **Recent:** fitted on 2026-10-20 to 12-12, judged on 12-13 to 12-27 (65k, 30k and 62k matches).
 - **Older:** fitted on 2023-01-01 to 2026-06-30, judged on 2026-07-01 to 10-19 (194k, 139k and 183k matches).
 
 A flexible model (gradient-boosted trees on every player's rating) estimates how much there is to find at all.
@@ -18,17 +18,17 @@ A flexible model (gradient-boosted trees on every player's rating) estimates how
 
 | Recent | 2v2 | 3v3 | 4v4 |
 | --- | --- | --- | --- |
-| No ratings | +2732 ± 127 | +4758 ± 206 | +3733 ± 126 |
-| Best player only | +1167 ± 62 | +2558 ± 148 | +1986 ± 115 |
-| Worst player only | +1113 ± 61 | +2401 ± 152 | +2709 ± 104 |
-| Log-sum-exp mean, best alpha | 0 ± 4 | +3 ± 11 | −38 ± 15 |
-| A weight per rank in the team | +1 ± 2 | −4 ± 2 | −30 ± 11 |
-| Average and variance | +1 ± 1 | −1 ± 3 | −39 ± 15 |
-| Sum of any curve of the ratings | −40 ± 9 | −34 ± 20 | −24 ± 11 |
-| Average, its effect varying with level and spread | −26 ± 8 | −42 ± 17 | −36 ± 9 |
-| **Average, with a correction for players at exactly 1000** | **−294 ± 29** | **−228 ± 32** | **−57 ± 13** |
-| All of these | −363 ± 32 | −323 ± 34 | −123 ± 17 |
-| Flexible model | −343 ± 23 | −113 ± 25 | −74 ± 22 |
+| No ratings | +2668 ± 120 | +4570 ± 199 | +3519 ± 103 |
+| Best player only | +1178 ± 58 | +2430 ± 142 | +1808 ± 98 |
+| Worst player only | +1044 ± 60 | +2330 ± 137 | +2582 ± 100 |
+| Log-sum-exp mean, best alpha | +16 ± 8 | −1 ± 10 | −44 ± 14 |
+| A weight per rank in the team | 0 ± 3 | −3 ± 2 | −37 ± 11 |
+| Average and variance | +1 ± 2 | −2 ± 3 | −46 ± 15 |
+| Sum of any curve of the ratings | −37 ± 9 | −33 ± 19 | −27 ± 13 |
+| Average, its effect varying with level and spread | −23 ± 8 | −44 ± 17 | −35 ± 11 |
+| **Average, with a correction for players at exactly 1000** | **−284 ± 29** | **−218 ± 30** | **−48 ± 12** |
+| All of these | −354 ± 30 | −315 ± 32 | −122 ± 21 |
+| Flexible model | −335 ± 19 | −105 ± 23 | −80 ± 19 |
 
 | Older | 2v2 | 3v3 | 4v4 |
 | --- | --- | --- | --- |
@@ -85,15 +85,15 @@ In 1v1 this is about right: players about 134 ahead are expected to win 68% and 
 | Average change per game (0 if the expectation were right) | +2.6 | +3.7 | +3.2 |
 
 ## Would another rule predict better?
-`replay.py` replays the team games since 2026-11-04 with the same rule and other values for K, the scale and the mix (the team average's share in a player's own side; officially 30%). Players start at their first official rating. With the official values it ends up 1.4 points from the real ratings (median, last two weeks), and predicts as well as they do. Values chosen on 2026-11-10 to 12-12, judged on 12-13 to 12-27 (104k matches), in 1e-5 log-loss against the official rule; a refitted slope per team size makes the comparison one of information, not units:
+`replay.py` replays the team games since 2026-11-04 with the same rule and other values for K, the scale and the mix (the team average's share in a player's own side; officially 30%). Players start at their first official rating. With the official values it ends up 1.4 points from the real ratings (median, last two weeks), and predicts as well as they do. Values chosen on 2026-11-10 to 12-12, judged on 12-13 to 12-27 (107k matches of at least five in-game minutes), in 1e-5 log-loss against the official rule; a refitted slope per team size makes the comparison one of information, not units:
 
 | Best values | All | 2v2 | 3v3 | 4v4 |
 | --- | --- | --- | --- | --- |
-| Real official ratings | −6 ± 8 | −4 ± 12 | −25 ± 20 | +2 ± 7 |
-| Scale only: 600 | −135 ± 14 | −158 ± 19 | −118 ± 29 | −117 ± 22 |
-| Mix only: 100% team average | −495 ± 46 | −511 ± 61 | −556 ± 101 | −448 ± 74 |
-| K only: 16 | −625 ± 43 | −408 ± 90 | −620 ± 104 | −877 ± 46 |
-| **All three: K 24, scale 250, 100% team average** | **−1089 ± 41** | **−1009 ± 49** | **−1236 ± 92** | **−1108 ± 55** |
+| Real official ratings | −4 ± 7 | −4 ± 10 | −24 ± 19 | +4 ± 8 |
+| Scale only: 600 | −140 ± 13 | −172 ± 20 | −114 ± 26 | −117 ± 21 |
+| Mix only: 100% team average | −467 ± 45 | −495 ± 70 | −531 ± 95 | −406 ± 73 |
+| K only: 16 | −565 ± 43 | −363 ± 89 | −572 ± 100 | −788 ± 46 |
+| **All three: K 24, scale 250, 100% team average** | **−1011 ± 42** | **−957 ± 52** | **−1165 ± 85** | **−997 ± 58** |
 
 - **Team ratings do change too much per game.** Halving K alone predicts clearly better.
 - **Comparing team against team predicts better** than the 70/30 mix. All players of a team then gain or lose the same.

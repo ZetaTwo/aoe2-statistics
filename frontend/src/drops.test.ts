@@ -11,7 +11,7 @@ describe('the rule for early drops', () => {
   })
 
   it('has the cutoffs of the research', () => {
-    expect([30, 50, 100, 200].map((n) => [cutoff(n, 0), cutoff(n, 1)])).toEqual([[3, 6], [4, 8], [6, 13], [9, 23]])
+    expect([30, 50, 100, 200].map((n) => [cutoff(n, 0), cutoff(n, 1)])).toEqual([[3, 5], [4, 7], [5, 11], [9, 20]])
   })
 
   it('tells the examples apart', () => {

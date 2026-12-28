@@ -20,12 +20,19 @@ C = math.log(10) / 400
 ALPHAS = np.array([-4, -2, -1, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12]) / 1000
 
 
+SPEED = 1.7  # ranked Random Map runs at Normal speed: 1.7 in-game seconds per real second
+
+
 def load(size, since, until):
-    path = Path(__file__).parent.parent / "team-ratings/matches.parquet"
-    cols = ", ".join(f"official[{i + 1}]::DOUBLE r{i}" for i in range(2 * size))
+    here = Path(__file__).parent
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'; SET threads = 4")
-    t = con.execute(f"SELECT epoch(started_at)::BIGINT // 86400 AS day, won0, {cols} FROM '{path}' WHERE size = {size} "
+    cols = ", ".join(f"official[{i + 1}]::DOUBLE r{i}" for i in range(2 * size))
+    if since >= "2026-10-20" and (here / "changes.parquet").exists():
+        where = f"FROM '{here / 'changes.parquet'}' WHERE size = {size} AND duration_s * {SPEED} >= 300"
+    else:
+        where = f"FROM '{here.parent / 'team-ratings/matches.parquet'}' WHERE size = {size}"
+    t = con.execute(f"SELECT epoch(started_at)::BIGINT // 86400 AS day, won0, {cols} {where} "
                     f"AND started_at >= '{since}' AND started_at < '{until}'").fetchnumpy()
     r = np.stack([np.asarray(t[f"r{i}"]) for i in range(2 * size)], 1)
     # Best player first in each team.

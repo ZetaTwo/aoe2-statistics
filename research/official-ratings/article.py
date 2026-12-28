@@ -13,7 +13,7 @@ from pathlib import Path
 import duckdb
 import numpy as np
 
-from replay import OFFICIAL, expected, load
+from replay import OFFICIAL, SPEED, expected, load
 
 HERE = Path(__file__).parent
 OUTPUT = HERE.parent.parent / "frontend/src/data/ratings.json"
@@ -53,8 +53,8 @@ def teams():
     con.execute("SET TimeZone = 'UTC'; SET threads = 4")
     lead, new = {}, {}
     for size, scale in SCALE.items():
-        t = con.execute(f"""SELECT won0, official FROM '{HERE.parent / "team-ratings/matches.parquet"}'
-                            WHERE size = {size} AND started_at >= '2026-10-20'""").fetchall()
+        t = con.execute(f"""SELECT won0, official FROM '{HERE / "changes.parquet"}'
+                            WHERE size = {size} AND started_at >= '2026-10-20' AND duration_s * {SPEED} >= 300""").fetchall()
         won = np.array([r[0] for r in t], float)
         r = np.array([r[1] for r in t], float)
         a, b = r[:, :size], r[:, size:]
