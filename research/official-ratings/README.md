@@ -3,6 +3,8 @@
 ## Question
 Given only the players' official team ratings before a match, does any way of combining them predict the winner better than the average (or sum) of each team? Unlike [the team ratings pilot](../team-ratings/README.md), nothing is replayed, so gaps in the match history don't matter much.
 
+The site has two articles on this, `/ratings/changes` and `/ratings/teams`. `article.py` exports their data; the gains of the rules, from the tables below, are in `frontend/src/ratings.ts`.
+
 ## Method
 `aggregate.py`, on the matches from `../team-ratings/extract.sql` (ranked 2v2, 3v3 and 4v4 of at least five minutes). Each formula gives a logistic regression's win probability, fitted on earlier matches and judged by log-loss on later ones:
 
@@ -48,11 +50,30 @@ $$P(A) = \frac{1}{1 + 10^{(R_B - R_A) / D}}, \quad D \approx 240 \text{ (2v2)}, 
 (The fits also have a small constant: team 0 in the data wins slightly under half of the matches.)
 
 ## How the game updates ratings
-Worked out by `replay.py` from every rating change since 2026-10-20 (`extract.sql`: 1.6M 1v1 and 0.8M team games). The rules below explain more than 99% of the changes to within two points, and to within one point 99% in 1v1 and 96% in team games.
+Worked out by `replay.py` from every rating change since 2026-10-20 (`extract.sql`: 1.6M 1v1 and 0.8M team games). How exactly the rules below give the changes is under "What the rules miss".
 
 - **Elo with K = 32 and a scale of 400.** For team games, a player's expected result compares the opponents' average with **70% their own rating and 30% their team's average**.
 - **One rating for all team sizes**, changed by games of any length.
 - **New players change faster:** K starts at about 96 and falls evenly to 32 over their first 20 games.
+
+**The team rule changed on 3 November 2026, around 23:00 UTC.** Before that, the team's average counted for about 10% instead of 30%. The 30% rule gives about 70% of 4v4 changes exactly before that, and 91% since. `replay.py` and the figures below therefore start on 2026-11-04.
+
+**Official announcements.** They confirm the order of T-West's three rules (below), and why they were replaced:
+
+- Until [May 2021](https://www.ageofempires.com/news/rankedtg-update-5-2021/): own rating against the best opponent. Teams with a wide spread got far too many or too few points.
+- From then: average against average, the same change for the whole team. High-rated players who teamed up with low-rated ones could inflate their rating.
+- From [July 2022](https://www.ageofempires.com/news/updates-to-ranked-team-game-elo-calculation/): own rating against the opponents' average, with a one-time correction of the inflated ratings.
+
+So the rule that predicts best below, 100% team average, is one the game has dropped. The replay only measures prediction and can't show that inflation.
+
+We found no announcement of the 10% or the 30% team share for AoE II. But [AoE IV's update 17.0](https://www.ageofempires.com/news/age-of-empires-iv-update-17-0/) changed how its hidden team ratings are adjusted, and was posted on 3 November 2026 at 15:00 site time, which is 23:00 UTC if that is Pacific time. That is the hour of the change here, so the games may share this system; it is not confirmed. That note describes changes no longer being split evenly within a team, and faster moves for players who often queue together. Whether players queued together isn't in our data, and could be part of what the rules miss.
+
+**What the rules miss.** Compared to the exact point, for players with at least 21 earlier games in the data:
+
+- **1v1: 99.97% exact**, counting that a rating can't fall below 0. The remaining misses are nearly all new players. Their change is close to the normal change, rounded to whole points first, times 3 falling to 1.1; that gives 75% of theirs exactly, against 41% without the first rounding. It is also larger when the ratings are further apart, for a reason we don't know.
+- **Team games: 90–91% exact** since the change, and 98–99% to within one point. Rounding the averages down gives 91–92%. The rest are at most two points off, more often for players far from their team's average. The same own rating, team total, opponents' total and result gave different changes in 7–9% of repeated cases, so the game uses something more than these.
+
+**Against [T-West's calculator](https://www.twestaoe.net/tools/elocalculator).** It has the same K, scale and rounding, and three team rules the game has used: own rating against the best opponent, average against average, and own rating against the opponents' average. None is today's: over the whole period they give 8%, 29% and 57% of 4v4 changes exactly (the 70/30 rule: 88%). The third, its current one, is close to the rule before 3 November (about 80% exact; with 10% team average, 91%).
 
 In 1v1 this is about right: players about 134 ahead are expected to win 68% and win 70%. In team games it underrates the better team. For teams 100–200 ahead on average (131 in the mean), leaving out changes with a higher K:
 
@@ -61,23 +82,23 @@ In 1v1 this is about right: players about 134 ahead are expected to win 68% and 
 | Expected to win | 68% | 68% | 68% |
 | Win | 76% | 80% | 78% |
 | Average change for a win / loss | +10.2 / −21.5 | +10.2 / −21.4 | +10.1 / −21.4 |
-| Average change per game (0 if the expectation were right) | +2.7 | +3.8 | +3.3 |
+| Average change per game (0 if the expectation were right) | +2.6 | +3.7 | +3.2 |
 
 ## Would another rule predict better?
-`replay.py` replays the team games since 2026-10-20 with the same rule and other values for K, the scale and the mix (the team average's share in a player's own side; officially 30%). Players start at their first official rating. With the official values it ends up 1.5 points from the real ratings (median, last two weeks), and predicts as well as they do. Values chosen on 2026-11-10 to 12-12, judged on 12-13 to 12-27 (110k matches), in 1e-5 log-loss against the official rule; a refitted slope per team size makes the comparison one of information, not units:
+`replay.py` replays the team games since 2026-11-04 with the same rule and other values for K, the scale and the mix (the team average's share in a player's own side; officially 30%). Players start at their first official rating. With the official values it ends up 1.4 points from the real ratings (median, last two weeks), and predicts as well as they do. Values chosen on 2026-11-10 to 12-12, judged on 12-13 to 12-27 (104k matches), in 1e-5 log-loss against the official rule; a refitted slope per team size makes the comparison one of information, not units:
 
 | Best values | All | 2v2 | 3v3 | 4v4 |
 | --- | --- | --- | --- | --- |
-| Real official ratings | +8 ± 9 | +8 ± 12 | 0 ± 20 | +13 ± 7 |
-| Scale only: 600 | −153 ± 13 | −170 ± 19 | −142 ± 32 | −141 ± 20 |
-| Mix only: 100% team average | −558 ± 48 | −543 ± 64 | −652 ± 115 | −530 ± 75 |
-| K only: 16 | −646 ± 38 | −424 ± 77 | −716 ± 84 | −860 ± 38 |
-| **All three: K 24, scale 250, 100% team average** | **−1150 ± 42** | **−1058 ± 50** | **−1342 ± 99** | **−1159 ± 56** |
+| Real official ratings | −6 ± 8 | −4 ± 12 | −25 ± 20 | +2 ± 7 |
+| Scale only: 600 | −135 ± 14 | −158 ± 19 | −118 ± 29 | −117 ± 22 |
+| Mix only: 100% team average | −495 ± 46 | −511 ± 61 | −556 ± 101 | −448 ± 74 |
+| K only: 16 | −625 ± 43 | −408 ± 90 | −620 ± 104 | −877 ± 46 |
+| **All three: K 24, scale 250, 100% team average** | **−1089 ± 41** | **−1009 ± 49** | **−1236 ± 92** | **−1108 ± 55** |
 
 - **Team ratings do change too much per game.** Halving K alone predicts clearly better.
 - **Comparing team against team predicts better** than the 70/30 mix. All players of a team then gain or lose the same.
 - **The scale matters least,** and its best value depends on the others. K 16 with 150 or 200 is as good as K 24 with 250.
-- **Limits:** two months from the official ratings, not a system run from the start. It judges prediction only: weighing a player's own rating may be there for other reasons, such as friends of very different levels playing together. New players' tripled K was kept in all of these.
+- **Limits:** under two months from the official ratings, not a system run from the start. It judges prediction only, and the game dropped 100% team average for another reason (above). New players' tripled K was kept in all of these.
 
 ## What it means
 The official ratings' limit is what they say about each player, not how they are added up. The shadow ratings in that pilot, started from official ratings, gained about 1,200 to 1,600 over the official average, on a similar but not identical set of matches: several times more than any formula here. Things to try with the same matches: the players' number of earlier games, their 1v1 ratings, and recent form.

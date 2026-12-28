@@ -4,7 +4,7 @@
 # ///
 """Would the official team rating predict better with another K, scale or mix? (README.md)
 
-Replays ranked team games since 2026-10-20 with the game's own rule, one rating per player across
+Replays ranked team games since the rule's last change with the game's own rule, one rating per player across
 team sizes, from each player's first official rating. A player's expected result is Elo's for
 MIX * team average + (1 - MIX) * own rating against the opponents' average. A new player's K is
 three times as high, falling evenly to K over their first 20 games. Settings are chosen on the
@@ -27,6 +27,7 @@ KS = [4.0, 8, 12, 16, 24, 32, 48, 64]
 SCALES = [100.0, 150, 200, 250, 300, 400, 600]
 MIXES = [0.0, 0.3, 0.6, 1.0]
 OFFICIAL = (32.0, 400.0, 0.3)
+SINCE = "2026-11-04"  # the first full day of the present team rule (README.md)
 NEW = 20  # games until a new player's K is down to normal
 
 
@@ -67,8 +68,9 @@ def load(sizes):
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
     path = Path(__file__).with_name("changes.parquet")
-    t = con.execute(f"SELECT epoch(started_at)::BIGINT s, size::BIGINT size, duration_s, won0 FROM '{path}' WHERE size IN {sizes}").fetchnumpy()
-    f = con.execute(f"SELECT unnest(players) p, unnest(official)::DOUBLE o, unnest(change)::DOUBLE c FROM '{path}' WHERE size IN {sizes}").fetchnumpy()
+    chosen = f"size IN {sizes} AND started_at >= '{SINCE}'"
+    t = con.execute(f"SELECT epoch(started_at)::BIGINT s, size::BIGINT size, duration_s, won0 FROM '{path}' WHERE {chosen}").fetchnumpy()
+    f = con.execute(f"SELECT unnest(players) p, unnest(official)::DOUBLE o, unnest(change)::DOUBLE c FROM '{path}' WHERE {chosen}").fetchnumpy()
     ids, players = np.unique(f["p"], return_inverse=True)
     d = dict(s=np.asarray(t["s"]), size=np.asarray(t["size"]), long=np.asarray(t["duration_s"]) >= 300,
              won0=np.asarray(t["won0"]).astype(float), first=np.r_[0, np.cumsum(2 * np.asarray(t["size"]))],
