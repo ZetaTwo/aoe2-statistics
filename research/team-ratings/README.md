@@ -20,15 +20,15 @@ For every player $i$ encountered in the chronological match log, maintain:
 Process matches strictly in chronological order. For a match between Team A and Team B (each of size $k$):
 
 ### A. Combining Rule (Team Strength via Log-Sum-Exp Mean)
-Aggregate individual shadow ratings into a single team rating using a tunable parameter $\alpha$:
+Aggregate individual shadow ratings into a single team rating using a tunable parameter $\alpha$, per 1000 rating points:
 
-$$R_{\text{team}} = \frac{1}{\alpha} \ln \left( \frac{1}{k} \sum_{i=1}^{k} e^{\alpha r_i} \right)$$
+$$R_{\text{team}} = \frac{1000}{\alpha} \ln \left( \frac{1}{k} \sum_{i=1}^{k} e^{\alpha r_i / 1000} \right)$$
 
 - **$\alpha = 0$** (the limit): Arithmetic average (standard AoE2 baseline)
 - **$\alpha > 0$**: Carry-dominated (approaches `MAX` as $\alpha \to \infty$)
 - **$\alpha < 0$**: Weakest-link dominated (approaches `MIN` as $\alpha \to -\infty$)
 
-Not a power mean: only differences between Elo ratings mean anything, and a power mean's result depends on where ratings start (1000). For small $\alpha$ the team gains about $\alpha/2$ times the variance of its ratings; near a rating $r$, a power mean with exponent $p$ is like $\alpha = (p - 1)/r$.
+Not a power mean: only differences between Elo ratings mean anything, and a power mean's result depends on where ratings start (1000). For small $\alpha$ the team gains about $\alpha/2000$ times the variance of its ratings; near a rating $r$, a power mean with exponent $p$ is like $\alpha = 1000 (p - 1)/r$.
 
 ### B. Prediction Rule (Pre-Match Win Probability)
 Compute the expected win probability for Team A using the standard Elo logistic curve:
@@ -67,7 +67,7 @@ Run two versions of the update from the start: **equal** as above, and **weighte
   - *Sanity check:* Also track total log-loss across *all* matches to ensure the placement $K$-decay improves newcomer calibration.
 - **Matches used:** at least five minutes long, two full teams, one winner, all ratings known.
 - **Grid Search:** Run the full chronological replay separately for 2v2, 3v3, and 4v4 over a grid of:
-  - $\alpha$ from $-0.006$ to $0.008$
+  - $\alpha$ from $-6$ to $8$ (`pilot.py` prints it as `alpha*1000`)
   - Steady-state $K_{\text{base}}$ from `6` to `256`
   - equal and weighted updates
 - **Variant:** one shared rating per player across the formats.
@@ -108,7 +108,7 @@ The last row starts each player at 1000 + 2 × (official − 1000), at their fir
 | Shadow from the first official rating, per format | 0.6650 | 0.6560 | 0.6625 |
 | Official ratings, averaged | 0.6605 | 0.6406 | 0.6544 |
 
-**Ratings combine almost as an average, leaning slightly to the best player.** In every run that predicts reasonably well, $\alpha$ comes out at 0 to 0.001, mostly 0.0005: two teammates 200 points above and below their average are worth about 10 to 20 points more than two equal ones. Clearly carried ($\alpha = 0.004$) and weakest-link ($-0.002$) teams both predict worse.
+**Ratings combine almost as an average, leaning slightly to the best player.** In every run that predicts reasonably well, $\alpha$ comes out at 0 to 1, mostly 0.5: two teammates 200 points above and below their average are worth about 10 to 20 points more than two equal ones. Clearly carried ($\alpha = 4$) and weakest-link ($-2$) teams both predict worse.
 
 | Best $\alpha$ against the average, 1e-5 log-loss ± standard error | 2v2 | 3v3 | 4v4 |
 | --- | --- | --- | --- |
@@ -118,6 +118,6 @@ The last row starts each player at 1000 + 2 × (official − 1000), at their fir
 | From official, since 2020, weighted | −52 ± 7 | 0 ± 24 | −199 ± 59 |
 | From 1000, since 2020, shared, equal | −16 ± 8 | −19 ± 12 | −26 ± 9 |
 
-So the gain over the average is tiny. It is clear in some runs since 2020 (2v2, and 4v4 with the weighted update), but within about two standard errors in those since 2026-10-20, and never clear in 3v3. (Each row compares the best settings, so $K$ can differ too: it does for the 410 and the 199.) Simulated results show that the method works when players start at official ratings: made with $\alpha = 0$ it finds 0, and with 0.002 the weighted update finds 0.002, while the equal one finds 0.001 in 2v2 and 3v3.
+So the gain over the average is tiny. It is clear in some runs since 2020 (2v2, and 4v4 with the weighted update), but within about two standard errors in those since 2026-10-20, and never clear in 3v3. (Each row compares the best settings, so $K$ can differ too: it does for the 410 and the 199.) Simulated results show that the method works when players start at official ratings: made with $\alpha = 0$ it finds 0, and with 2 the weighted update finds 2, while the equal one finds 1 in 2v2 and 3v3.
 
 **For the full run:** the open question is whether complete histories fix the start from 1000. If not, start from official ratings, or from 1v1 ratings, which don't depend on teammates. The shared rating did much better than one per format from 1000, so give it equal weight.
