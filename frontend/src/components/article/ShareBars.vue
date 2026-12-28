@@ -1,7 +1,10 @@
 <script setup lang="ts">
-// Horizontal bars of shares from 0 to 100%, each with its label and value.
-defineProps<{ rows: { label: string; value: number; detail?: string }[] }>()
-const percent = (v: number) => `${Math.round(v * 100)}%`
+// Horizontal bars of shares from 0 to 100% (scaled down if any exceeds 100%), each with its label and value.
+import { computed } from 'vue'
+
+const props = defineProps<{ rows: { label: string; value: number; detail?: string }[]; digits?: number }>()
+const top = computed(() => Math.max(1, ...props.rows.map((r) => r.value)))
+const percent = (v: number) => `${(v * 100).toFixed(props.digits ?? 0)}%`
 </script>
 
 <template>
@@ -9,7 +12,7 @@ const percent = (v: number) => `${Math.round(v * 100)}%`
     <li v-for="r in rows" :key="r.label" :title="r.detail">
       <span class="label">{{ r.label }}</span>
       <span class="track">
-        <span class="bar" :style="{ width: `${r.value * 100}%` }"></span>
+        <span class="bar" :style="{ width: `${(r.value / top) * 100}%` }"></span>
         <span class="value">{{ percent(r.value) }}</span>
       </span>
     </li>

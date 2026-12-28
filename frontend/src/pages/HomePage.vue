@@ -5,7 +5,7 @@ import { pages } from '@/pages'
 <template>
   <div>
     <h1>Statistics from ranked Age of Empires II</h1>
-    <p>Charts and articles made from the millions of matches that our aoe2-api collects.</p>
+    <p>Charts and articles made from millions of ranked Age of Empires II: Definitive Edition matches.</p>
     <ul>
       <li v-for="p in pages" :key="p.path">
         <RouterLink :to="p.path">

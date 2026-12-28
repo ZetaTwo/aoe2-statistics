@@ -3,7 +3,7 @@
 import TeX from './TeX.vue'
 import { ruleHistory } from '@/ratings'
 
-const [a, b, c] = [2000, 1000, 1500]
+const [a, b, c] = [1800, 1200, 1500]
 const signed = (v: number) => (v < 0 ? '−' : '+') + Math.abs(Math.round(v))
 const rows = ruleHistory.map((r) => ({
   ...r,
@@ -14,7 +14,12 @@ const rows = ruleHistory.map((r) => ({
 <template>
   <table>
     <thead>
-      <tr><th scope="col">Rule</th><th scope="col">{{ a }}</th><th scope="col">{{ b }}</th><th scope="col">{{ c }}s</th></tr>
+      <tr>
+        <th scope="col">Rule</th>
+        <th scope="col">Won ({{ a }})</th>
+        <th scope="col">Won ({{ b }})</th>
+        <th scope="col">Each loser ({{ c }})</th>
+      </tr>
     </thead>
     <tbody>
       <tr v-for="r in rows" :key="r.since">

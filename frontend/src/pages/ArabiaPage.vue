@@ -40,12 +40,12 @@ const count = (n: number) => n.toLocaleString('en-GB')
 </script>
 
 <template>
-  <div>
+  <article>
     <h1>Civ win rates on ranked 1v1 Arabia, by month</h1>
     <p>
       Every civ's win rate in ranked 1v1 Random Map games on Arabia, month by month, from {{ monthLabel(facts.firstMonth) }} to
       {{ monthLabel(facts.lastMonth) }}. Press play to watch the civs rise and fall, or drag the slider to
-      a month. Hover a bar for its numbers.
+      a month. Hover a bar for its exact counts, or open the table below.
     </p>
     <p>
       The data is {{ count(facts.matches) }} matches, exported on {{ data.exportedAt }}. Mirror matches
@@ -104,7 +104,7 @@ const count = (n: number) => n.toLocaleString('en-GB')
         </tbody>
       </table>
     </details>
-  </div>
+  </article>
 </template>
 
 <style scoped>
@@ -137,6 +137,7 @@ const count = (n: number) => n.toLocaleString('en-GB')
 }
 .legend {
   font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 .swatch {
   display: inline-block;

@@ -60,6 +60,9 @@ p {
   outline: 2px solid var(--above);
   outline-offset: 2px;
 }
+[id] {
+  scroll-margin-top: 16px;
+}
 /* An article's text; its pieces are in components/article. */
 article > p,
 article > ul {

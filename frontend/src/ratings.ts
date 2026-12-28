@@ -41,17 +41,17 @@ export const ruleHistory: { since: string; name: string; tex: string; change: Ch
   { since: 'From 3 November 2026', name: 'You, with 30% team', tex: 'S = 0.7\\,r + 0.3\\,\\bar r,\\; O = \\bar o', change: past(mix(0.3)) }
 ]
 
-/** The chance that team `a` beats team `b`: averages, with a newcomer's 1000 counted as 800. */
-export function teamChance(a: number[], b: number[]): number {
-  const level = (team: number[]) => mean(team.map((r) => (r === 1000 ? NEWCOMER : r)))
+/** The chance that team `a` beats team `b`: averages, with a newcomer's 1000 counted as 800 (unless `countNew` is false). */
+export function teamChance(a: number[], b: number[], countNew = true): number {
+  const level = (team: number[]) => mean(team.map((r) => (countNew && r === 1000 ? NEWCOMER : r)))
   return elo(level(a) - level(b), SCALE[a.length as TeamSize])
 }
 
 /** Log-loss on the recent matches against the average's, in 1e-5; `none` is without ratings (README.md, "Results"). */
 const log = {
-  2: { none: 2732, best: 1167, worst: 1113, lean: 0, ranks: 1, spread: 1, curve: -40 },
-  3: { none: 4758, best: 2558, worst: 2401, lean: 3, ranks: -4, spread: -1, curve: -34 },
-  4: { none: 3733, best: 1986, worst: 2709, lean: -38, ranks: -30, spread: -39, curve: -24 }
+  2: { none: 2668, best: 1178, worst: 1044, lean: 16, ranks: 0, spread: 1, curve: -37 },
+  3: { none: 4570, best: 2430, worst: 2330, lean: -1, ranks: -3, spread: -2, curve: -33 },
+  4: { none: 3519, best: 1808, worst: 2582, lean: -44, ranks: -37, spread: -46, curve: -27 }
 }
 export type Measure = 'average' | Exclude<keyof (typeof log)[2], 'none'>
 /** How much a measure of team strength helps over no ratings, as a share of what the average does. */
@@ -60,4 +60,4 @@ export function gain(size: TeamSize, measure: Measure): number {
   return measure === 'average' ? 1 : (none - rest[measure]) / none
 }
 /** Gains in log-loss over the official team rule for other settings (README.md, "Would another rule predict better?"). */
-export const otherRules = { scale: 135, team: 495, k: 625, all: 1089 }
+export const otherRules = { scale: 140, team: 467, k: 565, all: 1011 }

@@ -33,14 +33,15 @@ describe('the past rules', () => {
 })
 
 describe('the favourite', () => {
-  it('goes by averages, with a newcomer counted as 800', () => {
+  it('goes by averages, with a newcomer counted as 800 unless turned off', () => {
     expect(teamChance([1300, 900], [1100, 1100])).toBeCloseTo(0.5, 10)
     expect(teamChance([1240, 1240], [1000, 1000])).toBeCloseTo(1 / (1 + 10 ** (-440 / 240)), 10)
+    expect(teamChance([1200, 1000], [1100, 1100], false)).toBeCloseTo(0.5, 10)
   })
 
   it('compares measures with the average', () => {
     expect(gain(2, 'average')).toBe(1)
-    expect(gain(2, 'best')).toBeCloseTo(0.573, 3)
-    expect(gain(4, 'spread')).toBeCloseTo(1.01, 3)
+    expect(gain(2, 'best')).toBeCloseTo(0.558, 3)
+    expect(gain(4, 'spread')).toBeCloseTo(1.013, 3)
   })
 })
