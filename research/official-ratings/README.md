@@ -47,5 +47,37 @@ $$P(A) = \frac{1}{1 + 10^{(R_B - R_A) / D}}, \quad D \approx 240 \text{ (2v2)}, 
 
 (The fits also have a small constant: team 0 in the data wins slightly under half of the matches.)
 
+## How the game updates ratings
+Worked out by `replay.py` from every rating change since 2026-10-20 (`extract.sql`: 1.6M 1v1 and 0.8M team games). The rules below explain more than 99% of the changes to within two points, and to within one point 99% in 1v1 and 96% in team games.
+
+- **Elo with K = 32 and a scale of 400.** For team games, a player's expected result compares the opponents' average with **70% their own rating and 30% their team's average**.
+- **One rating for all team sizes**, changed by games of any length.
+- **New players change faster:** K starts at about 96 and falls evenly to 32 over their first 20 games.
+
+In 1v1 this is about right: players about 134 ahead are expected to win 68% and win 70%. In team games it underrates the better team. For teams 100–200 ahead on average (131 in the mean), leaving out changes with a higher K:
+
+| | 2v2 | 3v3 | 4v4 |
+| --- | --- | --- | --- |
+| Expected to win | 68% | 68% | 68% |
+| Win | 76% | 80% | 78% |
+| Average change for a win / loss | +10.2 / −21.5 | +10.2 / −21.4 | +10.1 / −21.4 |
+| Average change per game (0 if the expectation were right) | +2.7 | +3.8 | +3.3 |
+
+## Would another rule predict better?
+`replay.py` replays the team games since 2026-10-20 with the same rule and other values for K, the scale and the mix (the team average's share in a player's own side; officially 30%). Players start at their first official rating. With the official values it ends up 1.5 points from the real ratings (median, last two weeks), and predicts as well as they do. Values chosen on 2026-11-10 to 12-12, judged on 12-13 to 12-27 (110k matches), in 1e-5 log-loss against the official rule; a refitted slope per team size makes the comparison one of information, not units:
+
+| Best values | All | 2v2 | 3v3 | 4v4 |
+| --- | --- | --- | --- | --- |
+| Real official ratings | +8 ± 9 | +8 ± 12 | 0 ± 20 | +13 ± 7 |
+| Scale only: 600 | −153 ± 13 | −170 ± 19 | −142 ± 32 | −141 ± 20 |
+| Mix only: 100% team average | −558 ± 48 | −543 ± 64 | −652 ± 115 | −530 ± 75 |
+| K only: 16 | −646 ± 38 | −424 ± 77 | −716 ± 84 | −860 ± 38 |
+| **All three: K 24, scale 250, 100% team average** | **−1150 ± 42** | **−1058 ± 50** | **−1342 ± 99** | **−1159 ± 56** |
+
+- **Team ratings do change too much per game.** Halving K alone predicts clearly better.
+- **Comparing team against team predicts better** than the 70/30 mix. All players of a team then gain or lose the same.
+- **The scale matters least,** and its best value depends on the others. K 16 with 150 or 200 is as good as K 24 with 250.
+- **Limits:** two months from the official ratings, not a system run from the start. It judges prediction only: weighing a player's own rating may be there for other reasons, such as friends of very different levels playing together. New players' tripled K was kept in all of these.
+
 ## What it means
 The official ratings' limit is what they say about each player, not how they are added up. The shadow ratings in that pilot, started from official ratings, gained about 1,200 to 1,600 over the official average, on a similar but not identical set of matches: several times more than any formula here. Things to try with the same matches: the players' number of earlier games, their 1v1 ratings, and recent form.
