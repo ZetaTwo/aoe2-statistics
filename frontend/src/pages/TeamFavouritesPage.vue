@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import ArticleFigure from '@/components/article/ArticleFigure.vue'
+import ArticleHeading from '@/components/article/ArticleHeading.vue'
 import FavouriteCalculator from '@/components/article/FavouriteCalculator.vue'
 import LineChart from '@/components/article/LineChart.vue'
 import ShareBars from '@/components/article/ShareBars.vue'
@@ -64,7 +65,7 @@ const column = (i: number) => rows.value.map((r) => r[i])
       (1.7× real time on Normal speed) — or <a href="#calculator">jump straight to the calculator</a>.
     </p>
 
-    <h2>What are the alternatives?</h2>
+    <ArticleHeading id="alternatives">What are the alternatives?</ArticleHeading>
     <p>
       A measure turns the ratings of a team's players into one number, its strength <TeX tex="S" />. For the average, that is:
     </p>
@@ -91,7 +92,7 @@ const column = (i: number) => rows.value.map((r) => r[i])
       <TeX block :tex="tex.one" />
     </details>
 
-    <h2>The average is hard to beat</h2>
+    <ArticleHeading id="average">The average is hard to beat</ArticleHeading>
     <p>
       A good measure predicts who wins. For each measure, we turned the gap in strength between the two teams into a win
       probability <TeX tex="p" />, and scored it on later games by log-loss — a score that rewards confident right predictions
@@ -122,7 +123,7 @@ const column = (i: number) => rows.value.map((r) => r[i])
     </p>
     <p>The average does have two weak spots, though, and both can be fixed.</p>
 
-    <h2>Weak spot 1: what a lead is worth</h2>
+    <ArticleHeading id="leads">Weak spot 1: what a lead is worth</ArticleHeading>
     <p>
       An average still has to be turned into a chance of winning. The usual Elo formula, made for one player against
       another, thinks too little of the better team. In a 4v4, being 100
@@ -157,7 +158,7 @@ const column = (i: number) => rows.value.map((r) => r[i])
       <template #note>Games of at least five in-game minutes since 20 October 2026.</template>
     </ArticleFigure>
 
-    <h2>Weak spot 2: new players</h2>
+    <ArticleHeading id="new-players">Weak spot 2: new players</ArticleHeading>
     <p>
       Everyone starts at 1000, and most new players aren't that good yet. Of the players at exactly 1000, two in three were
       in their first team game in our data. Teams with a 1000-rated player win far less often than their average suggests,
@@ -175,10 +176,10 @@ const column = (i: number) => rows.value.map((r) => r[i])
     <p>Counting such a player as 800 fixes most of it. No other single correction we tried helped more.</p>
     <TeX block :tex="tex.newcomer" />
 
-    <h2 id="calculator">Try it</h2>
+    <ArticleHeading id="calculator">Try it</ArticleHeading>
     <ArticleFigure title="Who is the favourite?"><FavouriteCalculator /></ArticleFigure>
 
-    <h2>What this can't tell</h2>
+    <ArticleHeading id="limits">What this can't tell</ArticleHeading>
     <ul>
       <li><strong>Who wins a close game.</strong> Matchmaking makes teams even, so the favourite only wins about 60% of all games.</li>
       <li><strong>Who plays together.</strong> Friends on voice chat may do better than their ratings; our data doesn't show who they are.</li>

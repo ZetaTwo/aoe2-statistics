@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import ArticleFigure from '@/components/article/ArticleFigure.vue'
+import ArticleHeading from '@/components/article/ArticleHeading.vue'
 import LineChart from '@/components/article/LineChart.vue'
 import RatingCalculator from '@/components/article/RatingCalculator.vue'
 import RuleHistory from '@/components/article/RuleHistory.vue'
@@ -47,7 +48,7 @@ const rules = [
       <a href="#calculator">work out your own change below</a>.
     </p>
 
-    <h2>The rule</h2>
+    <ArticleHeading id="rule">The rule</ArticleHeading>
     <p>
       It is the Elo system from chess. Before a game, the ratings say how likely you are to win. The less expected your
       result, the more your rating moves, by up to 32 points. Between equal players, it is 16 either way.
@@ -77,7 +78,7 @@ const rules = [
     </ul>
     <ArticleFigure id="calculator" title="Work out your change"><RatingCalculator /></ArticleFigure>
 
-    <h2>Why does it work like this?</h2>
+    <ArticleHeading id="history">Why does it work like this?</ArticleHeading>
     <p>
       1v1 is simple: there is one opponent to compare you with. In a team game, who should count? The game has answered that
       in at least five ways. All use the same equation for the change, with different definitions
@@ -106,7 +107,7 @@ const rules = [
       guess.
     </p>
 
-    <h2>Does it expect the right results?</h2>
+    <ArticleHeading id="expected-results">Does it expect the right results?</ArticleHeading>
     <p>
       If the rule is right about who is likely to win, players win as often as it expects. In 1v1 they nearly do. In team games, the better team wins
       clearly more often than expected. The difference decides what a player gains or loses in the long run:
@@ -144,7 +145,7 @@ const rules = [
       rule that expects the right results would give 0. For 3v3, that is <TeX :tex="String.raw`${K} \times (0.796 - 0.679) \approx 3.7`" />.
     </p>
 
-    <h2>How far apart would each rule spread players?</h2>
+    <ArticleHeading id="spread">How far apart would each rule spread players?</ArticleHeading>
     <p>
       A rule also decides how far apart ratings end up. Play long enough under one rule, and the spread settles where the
       pull outwards and the pull back cancel out. We simulated players under four of the five rules until that happened.
@@ -187,7 +188,7 @@ const rules = [
       the spread of regular players grew by about 3%, though we can't tell how much of that is due to the rule.
     </p>
 
-    <h2>Would another rule be better?</h2>
+    <ArticleHeading id="other-rules">Would another rule be better?</ArticleHeading>
     <p>
       We replayed the team games since 4 November with other rules, chose the best on the first weeks, and checked how well
       each predicted the last two (on games of at least five in-game minutes, at 1.7× Normal speed). The rules have three settings:

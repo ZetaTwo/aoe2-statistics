@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import ArticleFigure from '@/components/article/ArticleFigure.vue'
+import ArticleHeading from '@/components/article/ArticleHeading.vue'
 import DropCalculator from '@/components/article/DropCalculator.vue'
 import GameStrip from '@/components/article/GameStrip.vue'
 import LengthColumns from '@/components/article/LengthColumns.vue'
@@ -69,7 +70,7 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       <a href="#calculator">jump straight to the calculator</a>.
     </p>
 
-    <h2>What it looks like</h2>
+    <ArticleHeading id="examples">What it looks like</ArticleHeading>
     <p>
       Here are three real players, unnamed. Each dot is a game: the higher, the longer it lasted on the in-game clock.
     </p>
@@ -82,7 +83,7 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       </template>
     </ArticleFigure>
 
-    <h2>Most of it happens in the first minute</h2>
+    <ArticleHeading id="first-minute">Most of it happens in the first minute</ArticleHeading>
     <p>
       The strong cases lose {{ percent(drops.lengths.strong[0]) }} of all their games in under an in-game minute. For ordinary
       players it is {{ percent(drops.lengths.ordinary[0], 1) }}. The gap is gone after about 15 minutes. Of the
@@ -101,7 +102,7 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       </template>
     </ArticleFigure>
 
-    <h2>Why not just look at the win rate?</h2>
+    <ArticleHeading id="win-rate">Why not just look at the win rate?</ArticleHeading>
     <p>
       Many sites show a player's win rate in games under five minutes. That has two problems. Most players have only a
       few such games, so losing all of them can be bad luck. And someone who knows about the five minutes can wait for six.
@@ -160,7 +161,7 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       Someone who waits longer still isn't found, but then each drop costs them more time.
     </p>
 
-    <h2>How many is too many?</h2>
+    <ArticleHeading id="threshold">How many is too many?</ArticleHeading>
     <p>
       Honest players lose some games early too, and some do so more than others. So we give each honest player their own
       chance <TeX tex="q" /> of losing a game early, and let it vary between players:
@@ -199,7 +200,7 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       so this player is <strong>suspected</strong>.
     </p>
 
-    <h2 id="calculator">Try it</h2>
+    <ArticleHeading id="calculator">Try it</ArticleHeading>
     <p>
       A player is <strong>suspected</strong> if fewer than 1
       in 100 honest players would lose this many games this early, and a <strong>strong case</strong> below 1 in 100,000.
@@ -208,7 +209,7 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       <DropCalculator />
     </ArticleFigure>
 
-    <h2>Do they keep doing it?</h2>
+    <ArticleHeading id="repeat">Do they keep doing it?</ArticleHeading>
     <p>
       If this were bad luck, it would not last. So we judged players on their games up to 22 November, then judged them
       again on later games only. Nearly all strong cases were suspected again, and milder ones less often.
@@ -226,7 +227,7 @@ const later = drops.later.map((r, i) => ({ label: chances[i], value: r.again, de
       they do play are often too weak.
     </p>
 
-    <h2>What this can't tell</h2>
+    <ArticleHeading id="limits">What this can't tell</ArticleHeading>
     <ul>
       <li><strong>Why a player left.</strong> Crashes and bad connections count too. This is a reason to look closer, not proof.</li>
       <li><strong>Mild cases for sure.</strong> With thousands of players checked, some honest ones will be suspected.</li>

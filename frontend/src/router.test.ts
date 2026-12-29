@@ -29,6 +29,12 @@ describe('the site', () => {
     expect(document.title).toContain(title)
     // Every article shows its equations.
     expect(w.findAll('main .equation').length > 0).toBe(kind === 'Article')
+    // Every section of an article can be linked to.
+    if (kind === 'Article') {
+      expect(w.findAll('main h2').filter((h) => !h.attributes('id')).map((h) => h.text())).toEqual([])
+      const ids = w.findAll('main [id]').map((e) => e.attributes('id'))
+      expect(new Set(ids).size).toBe(ids.length)
+    }
     expect(w.find('nav .router-link-exact-active').attributes('href')).toBe(path)
   })
 
