@@ -8,13 +8,15 @@ import RuleHistory from '@/components/article/RuleHistory.vue'
 import ShareBars from '@/components/article/ShareBars.vue'
 import SizePicker from '@/components/article/SizePicker.vue'
 import TeX from '@/components/article/TeX.vue'
-import { changes, K, NEW_GAMES, otherRules, type Size } from '@/ratings'
+import { BAND, changes, K, NEW_GAMES, otherRules, steady, type Size } from '@/ratings'
 
 const percent = (v: number) => `${Math.round(v * 100)}%`
 const signed = (v: number) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1)
 const size = ref<Size>(3)
 const rows = computed(() => changes[size.value])
 const column = (i: number) => rows.value.map((r) => r[i])
+
+const bands = steady[0].shares.map((_, i) => (i + 0.5) * BAND)
 
 const tex = {
   change: String.raw`\Delta = K\,(W - E), \qquad E = \frac{1}{1 + 10^{(O - S)/400}}`,
@@ -140,6 +142,49 @@ const rules = [
       strong players higher and weak ones lower. Teams 100 to 200 points ahead win 76% of 2v2s, 80% of 3v3s and 78% of
       4v4s, where the game expects 68%. Their players gain about 3 points per game on average, where a
       rule that expects the right results would give 0. For 3v3, that is <TeX :tex="String.raw`${K} \times (0.796 - 0.679) \approx 3.7`" />.
+    </p>
+
+    <h2>How far apart would each rule spread players?</h2>
+    <p>
+      A rule also decides how far apart ratings end up. Play long enough under one rule, and the spread settles where the
+      pull outwards and the pull back cancel out. We simulated players under four of the five rules until that happened.
+      The oldest rule is left out, as it never settles: whenever teammates have different ratings, it adds points from
+      nothing, so ratings rise forever.
+    </p>
+    <ArticleFigure
+      title="Team ratings once they settle, under each rule (simulated)"
+      :head="['Rule', 'Spread (standard deviation)', 'Lowest 10% below', 'Top 10% above', 'Top 1% above']"
+      :rows="steady.map((s) => [s.name, ...s.facts])"
+    >
+      <LineChart
+        label="Simulated distribution of team ratings under four rules, and the real one before 3 November 2026"
+        :x="bands"
+        x-label="Team rating"
+        :x-ticks="[0, 500, 1000, 1500, 2000, 2500, 3000]"
+        :x-name="(x) => `Rated ${x - BAND / 2} to ${x + BAND / 2 - 1}`"
+        :series="steady.map((s) => ({ name: s.name, values: s.shares, dashed: s.dashed }))"
+        :y-ticks="[0, 0.02, 0.04, 0.06, 0.08]"
+        :height="400"
+        :format="(v) => `${(v * 100).toFixed(v && v < 0.0995 ? 1 : 0)}%`"
+      />
+      <template #note>
+        Share of players in each {{ BAND }}-point band. The dashed line is real: players with at least ten team games in the
+        two weeks before the rule changed on 3 November 2026. The simulated players' skills are chosen so that the 10% rule
+        gives that same spread, so those two lines match by design. The average is held fixed, and new and leaving players
+        are left out.
+      </template>
+    </ArticleFigure>
+    <p>
+      The rules that mostly measure you by yourself end up close together. You are judged on your whole lead over the
+      opponents, but you are only one part of your team's strength, and that pulls ratings together. Team against team
+      doesn't have that pull, and spreads players almost twice as far: the top 1% would start around {{ steady[3].facts[3] }}
+      instead of {{ steady[1].facts[3] }}. A second estimate, from real matches instead of simulated ones, agrees: about 1.8
+      times the spread of the 10% rule, against 1.9 here.
+    </p>
+    <p>
+      Today's 30% rule should slowly widen ratings by about 10%. Most of that is still to come: matchmaking puts you with and
+      against players near your own rating, so each game does little to stretch the whole scale. In the first eight weeks,
+      the spread of regular players grew by about 3%, though we can't tell how much of that is due to the rule.
     </p>
 
     <h2>Would another rule be better?</h2>

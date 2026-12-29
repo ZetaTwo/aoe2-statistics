@@ -1,4 +1,4 @@
-/* Text inks, surfaces, the diverging pair (blue above 50%, red below) and the second and third series
+/* Text inks, surfaces, the diverging pair (blue above 50%, red below) and the second to fourth series
    of a chart (after blue), light and dark, from the dataviz reference palette; validated against both
    surfaces. */
 :root {
@@ -12,6 +12,7 @@
   --below: #ec4647;
   --second: #f47230;
   --third: #00b894;
+  --fourth: #c830b0;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -25,6 +26,7 @@
     --below: #eb6263;
     --second: #e76624;
     --third: #00a888;
+    --fourth: #c830b0;
   }
 }
 

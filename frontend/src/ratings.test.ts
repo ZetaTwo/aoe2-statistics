@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { gain, ratingChange, ruleHistory, teamChance } from './ratings'
+import { BAND, gain, ratingChange, ruleHistory, steady, teamChance } from './ratings'
 
 describe('the rating rule', () => {
   it('moves equal players by half of K, and new ones three times as much', () => {
@@ -29,6 +29,17 @@ describe('the past rules', () => {
 
   it('end with the present one', () => {
     expect(now(1200, [1200, 1000], [1100, 1100], 1)).toBeCloseTo(ratingChange([1200, 1000], [1100, 1100], 50).win, 10)
+  })
+})
+
+describe('the settled ratings', () => {
+  it('cover nearly all players, around the same average', () => {
+    for (const { shares } of steady) {
+      const total = shares.reduce((a, b) => a + b, 0)
+      expect(total).toBeGreaterThan(0.99)
+      expect(total).toBeLessThan(1.001)
+      expect(shares.reduce((a, b, i) => a + b * (i + 0.5) * BAND, 0) / total).toBeCloseTo(1089, -1)
+    }
   })
 })
 

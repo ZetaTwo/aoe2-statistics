@@ -11,7 +11,7 @@ bundled into the site.
 | --- | --- | --- |
 | `/civs/arabia-1v1` | Civ win rates on ranked 1v1 Arabia by month | `export/` |
 | `/early-drops` | How to tell players who keep leaving games early, with a calculator | `research/early-drops/article.py` |
-| `/ratings/changes` | The rule behind rating changes, its history and where it is off, with a calculator | `research/official-ratings/article.py` |
+| `/ratings/changes` | The rule behind rating changes, its history, where it is off and how far it spreads players, with a calculator | `research/official-ratings/article.py`, `steady.py` |
 | `/ratings/teams` | Which team is the favourite, and whether the average is a good measure, with a calculator | `research/official-ratings/article.py` |
 
 - `frontend/`: the site (Vue 3, TypeScript, Vite, pnpm), served by Caddy in production. A new page is an

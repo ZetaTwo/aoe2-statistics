@@ -3,7 +3,7 @@
 ## Question
 Given only the players' official team ratings before a match, does any way of combining them predict the winner better than the average (or sum) of each team? Unlike [the team ratings pilot](../team-ratings/README.md), nothing is replayed, so gaps in the match history don't matter much.
 
-The site has two articles on this, `/ratings/changes` and `/ratings/teams`. `article.py` exports their data; the gains of the rules, from the tables below, are in `frontend/src/ratings.ts`.
+The site has two articles on this, `/ratings/changes` and `/ratings/teams`. `article.py` and `steady.py` export their data; the gains of the rules, from the tables below, are in `frontend/src/ratings.ts`.
 
 ## Method
 `aggregate.py`, on ranked 2v2, 3v3 and 4v4 of at least five in-game minutes (1.7× real time on Normal speed; from `changes.parquet` since 2026-10-20, and `../team-ratings/extract.sql` earlier). Each formula gives a logistic regression's win probability, fitted on earlier matches and judged by log-loss on later ones:
@@ -99,6 +99,25 @@ In 1v1 this is about right: players about 134 ahead are expected to win 68% and 
 - **Comparing team against team predicts better** than the 70/30 mix. All players of a team then gain or lose the same.
 - **The scale matters least,** and its best value depends on the others. K 16 with 150 or 200 is as good as K 24 with 250.
 - **Limits:** under two months from the official ratings, not a system run from the start. It judges prediction only, and the game dropped 100% team average for another reason (above). New players' tripled K was kept in all of these.
+
+## Where would ratings settle?
+`steady.py` estimates the spread of team ratings once each team rule has run long enough, in two ways:
+
+- **Simulated:** 4,800 made-up players in endless 2v2, 3v3 and 4v4, mixed as in the data and matched by rating as closely. Their skills have the shape of the real ratings, and a spread chosen so that the 10% rule gives the real spread just before it was replaced (31.5k players with at least 10 team games in the two weeks before 2026-11-03 23:00). Starts 20% too narrow and too wide end within 1% of each other.
+- **From real matches:** the factor on all ratings at which a rule would stop changing their variance, given the real matches and results before the change (449k player-games).
+
+| Rule | Spread, simulated | 10% / 90% / 99% of players below | Against the 10% rule | The same, from real matches |
+| --- | --- | --- | --- | --- |
+| Real, before the change | 288 | 720 / 1463 / 1791 | | |
+| Own rating against opponents' average | 277 | 734 / 1448 / 1758 | 0.96 | 0.97 |
+| 10% team average | 289 (fitted) | 719 / 1463 / 1790 | 1 | 1 |
+| 30% team average | 317 | 682 / 1501 / 1859 | 1.10 | 1.08 |
+| Team average | 557 | 381 / 1836 / 2533 | 1.93 | 1.81 |
+
+- **Why fit to the 10% rule:** on the matches before the change, its factor is 1.02, so ratings had about settled under it. (Own rating: 0.99, too close to tell apart. The 30% rule: 1.10.)
+- **The 30% rule works slowly.** The spread of such regular players went from 288 to 296 by 2026-12-27. Other causes aren't ruled out.
+- **Own rating against the best opponent never settles:** it adds points whenever a team's players differ.
+- **Limits:** the average is held at the real one; there are no new or leaving players, and nobody picks teammates to gain points. Skills are assumed to add up as an average, equally in all sizes. It gives the distribution, not where a given player would be.
 
 ## What it means
 The official ratings' limit is what they say about each player, not how they are added up. The shadow ratings in that pilot, started from official ratings, gained about 1,200 to 1,600 over the official average, on a similar but not identical set of matches: several times more than any formula here. Things to try with the same matches: the players' number of earlier games, their 1v1 ratings, and recent form.

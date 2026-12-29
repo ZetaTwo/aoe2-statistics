@@ -1,6 +1,7 @@
 // The game's rating rule and a better guess at who wins team games, as worked out in
 // research/official-ratings (README.md), and that research's export (article.py).
 import raw from '@/data/ratings.json'
+import steadyRaw from '@/data/steady.json'
 
 export type Size = 1 | 2 | 3 | 4
 export type TeamSize = 2 | 3 | 4
@@ -39,6 +40,19 @@ export const ruleHistory: { since: string; name: string; tex: string; change: Ch
   { since: 'From July 2022', name: 'You against the opponents', tex: 'S = r,\\; O = \\bar o', change: past(mix(0)) },
   { since: 'By October 2026', name: 'You, with 10% team', tex: 'S = 0.9\\,r + 0.1\\,\\bar r,\\; O = \\bar o', change: past(mix(0.1)) },
   { since: 'From 3 November 2026', name: 'You, with 30% team', tex: 'S = 0.7\\,r + 0.3\\,\\bar r,\\; O = \\bar o', change: past(mix(0.3)) }
+]
+
+/**
+ * Where team ratings would settle under the rules that have a team share, from a simulation (steady.py), and the real
+ * ratings from just before 3 November 2026: `shares` of players per `BAND` points from 0, and [spread, 10%, 90%, 99%].
+ */
+export const BAND = steadyRaw.band
+export const steady = [
+  { name: 'You against the opponents', shares: steadyRaw.rules.own, facts: steadyRaw.facts.own },
+  { name: 'You, with 10% team', shares: steadyRaw.rules.ten, facts: steadyRaw.facts.ten },
+  { name: 'You, with 30% team (now)', shares: steadyRaw.rules.thirty, facts: steadyRaw.facts.thirty },
+  { name: 'Team against team', shares: steadyRaw.rules.team, facts: steadyRaw.facts.team },
+  { name: 'Real ratings, 3 November', shares: steadyRaw.real, facts: steadyRaw.facts.real, dashed: true }
 ]
 
 /** The chance that team `a` beats team `b`: averages, with a newcomer's 1000 counted as 800 (unless `countNew` is false). */
