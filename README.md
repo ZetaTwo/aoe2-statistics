@@ -1,5 +1,7 @@
 # Age of Empires 2:DE Statistics
 
+[![CI](https://github.com/ZetaTwo/aoe2-statistics/actions/workflows/ci.yml/badge.svg)](https://github.com/ZetaTwo/aoe2-statistics/actions/workflows/ci.yml)
+
 Statistics pages built on the Age of Empires II matches that
 aoe2-api (a private repo) collects, served at
 <https://aoe2stats.zetatwo.dev>.
