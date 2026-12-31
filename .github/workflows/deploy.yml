@@ -24,7 +24,7 @@ jobs:
       IMAGE: ghcr.io/zetatwo/aoe2stats-frontend
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: frontend/dist
